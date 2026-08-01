@@ -1,0 +1,1095 @@
+{
+  "generated_at": "2026-08-01T13:48:25+00:00",
+  "provider": "scripted",
+  "model_url": "scripted",
+  "triage": [
+    {
+      "id": "ALRT-1041",
+      "time": "2026-07-31T02:17:58Z",
+      "severity": "high",
+      "title": "Possible web shell interaction on web-01",
+      "host": "web-01",
+      "src_ip": "203.0.113.66",
+      "rule": "WEB-SHELL-CMD-PARAM",
+      "detail": "Requests to /uploads/status.php carrying a cmd= parameter from 203.0.113.66, moments after a POST to /portal/upload.php returned 200.",
+      "bucket": "investigate",
+      "reason": "Command execution parameter on a file under an upload directory, immediately after a successful POST from the same IP. No benign explanation for cmd= here.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1042",
+      "time": "2026-07-31T02:31:07Z",
+      "severity": "high",
+      "title": "Large outbound transfer from db-01 to external host",
+      "host": "db-01",
+      "src_ip": "10.0.2.20",
+      "rule": "EGRESS-VOLUME-ANOMALY",
+      "detail": "2.75 GiB egress from db-01 to 203.0.113.66:443, ~90x the host's nightly baseline.",
+      "bucket": "investigate",
+      "reason": "2.75 GiB to an external address is ~90x baseline and the destination is not a known backup target. Overlaps the web-01 alert in time.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1031",
+      "time": "2026-07-31T01:22:05Z",
+      "severity": "low",
+      "title": "Web vulnerability scanner probing web-01",
+      "host": "web-01",
+      "src_ip": "198.51.100.24",
+      "rule": "SCANNER-SIGNATURE-ZGRAB",
+      "detail": "Sequential 404s for /phpmyadmin/, /admin.php from a known internet-wide scanner ASN.",
+      "bucket": "likely_noise",
+      "reason": "Internet-wide scanner hitting non-existent paths; every request 404'd and nothing followed.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1032",
+      "time": "2026-07-31T01:00:02Z",
+      "severity": "low",
+      "title": "Privileged cron execution on db-01",
+      "host": "db-01",
+      "src_ip": "10.0.2.20",
+      "rule": "SUDO-ROOT-COMMAND",
+      "detail": "svc_backup ran /usr/local/bin/nightly-backup.sh as root, same as every night at 01:00.",
+      "bucket": "likely_noise",
+      "reason": "Scheduled nightly backup running its usual script at its usual time.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1033",
+      "time": "2026-07-31T01:00:04Z",
+      "severity": "low",
+      "title": "Bulk NFS transfer from db-01",
+      "host": "db-01",
+      "src_ip": "10.0.2.20",
+      "rule": "EGRESS-VOLUME-ANOMALY",
+      "detail": "8.4 MB to backup target 10.0.9.5:2049 during the nightly backup window.",
+      "bucket": "likely_noise",
+      "reason": "Destination is the internal backup target on the usual schedule.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1034",
+      "time": "2026-07-31T01:31:20Z",
+      "severity": "medium",
+      "title": "Interactive SSH login to web-01",
+      "host": "web-01",
+      "src_ip": "10.0.5.12",
+      "rule": "SSH-INTERACTIVE-LOGIN",
+      "detail": "jdoe authenticated by public key from the admin jump host 10.0.5.12.",
+      "bucket": "likely_noise",
+      "reason": "Key-based login by a named admin from the jump host during a change window.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1035",
+      "time": "2026-07-31T00:51:27Z",
+      "severity": "low",
+      "title": "Automated crawler traffic on web-01",
+      "host": "web-01",
+      "src_ip": "66.249.66.1",
+      "rule": "BOT-USER-AGENT",
+      "detail": "Googlebot fetched /robots.txt and /sitemap.xml.",
+      "bucket": "likely_noise",
+      "reason": "Verified crawler fetching public files.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1036",
+      "time": "2026-07-31T02:02:44Z",
+      "severity": "low",
+      "title": "Blocked inbound RDP attempt",
+      "host": "web-01",
+      "src_ip": "45.83.64.19",
+      "rule": "FW-DENY-INBOUND",
+      "detail": "Perimeter firewall dropped a single TCP/3389 connection attempt.",
+      "bucket": "likely_noise",
+      "reason": "Blocked at the perimeter; single attempt, no follow-up.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1037",
+      "time": "2026-07-31T03:12:55Z",
+      "severity": "medium",
+      "title": "SSH password failures on db-01",
+      "host": "db-01",
+      "src_ip": "198.51.100.24",
+      "rule": "SSH-BRUTE-FORCE",
+      "detail": "Two failed logins for invalid users oracle and postgres; password auth is disabled on this host.",
+      "bucket": "likely_noise",
+      "reason": "Two failures for invalid users from a scanner; password auth is disabled on this host.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1038",
+      "time": "2026-07-31T02:00:01Z",
+      "severity": "low",
+      "title": "Root cron session on web-01",
+      "host": "web-01",
+      "src_ip": "10.0.1.10",
+      "rule": "ROOT-SESSION-OPENED",
+      "detail": "Hourly root cron session, matches the schedule seen every hour in the log.",
+      "bucket": "likely_noise",
+      "reason": "Hourly root cron, present every hour in the log.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1039",
+      "time": "2026-07-31T00:19:02Z",
+      "severity": "low",
+      "title": "Portal login burst from single client",
+      "host": "web-01",
+      "src_ip": "192.0.2.15",
+      "rule": "AUTH-RATE",
+      "detail": "One 302 login redirect from a known corporate VPN egress address.",
+      "bucket": "likely_noise",
+      "reason": "Single successful login from the corporate VPN range.",
+      "promoted": false
+    },
+    {
+      "id": "ALRT-1040",
+      "time": "2026-07-31T03:00:04Z",
+      "severity": "low",
+      "title": "Scheduled config sync from web-01",
+      "host": "web-01",
+      "src_ip": "10.0.1.10",
+      "rule": "EGRESS-VOLUME-ANOMALY",
+      "detail": "1.2 MB to internal artifact store 10.0.9.5:2049 at the top of the hour.",
+      "bucket": "likely_noise",
+      "reason": "Destination is the internal backup target on the usual schedule.",
+      "promoted": false
+    }
+  ],
+  "runs": {
+    "ALRT-1041": {
+      "alert": {
+        "id": "ALRT-1041",
+        "time": "2026-07-31T02:17:58Z",
+        "severity": "high",
+        "title": "Possible web shell interaction on web-01",
+        "host": "web-01",
+        "src_ip": "203.0.113.66",
+        "rule": "WEB-SHELL-CMD-PARAM",
+        "detail": "Requests to /uploads/status.php carrying a cmd= parameter from 203.0.113.66, moments after a POST to /portal/upload.php returned 200."
+      },
+      "provider": "scripted",
+      "model_url": "scripted",
+      "started_at": "2026-08-01T13:48:25+00:00",
+      "finished_at": "2026-08-01T13:48:25+00:00",
+      "status": "done",
+      "steps": [
+        {
+          "n": 1,
+          "tool": "query_web_logs",
+          "args": {
+            "src_ip": "203.0.113.66"
+          },
+          "reasoning": "Start at the alerting source. Pull everything 203.0.113.66 did to web-01 to find the entry point and whether the shell interaction succeeded.",
+          "raw_model_output": "{\"tool\": \"query_web_logs\", \"args\": {\"src_ip\": \"203.0.113.66\"}, \"reasoning\": \"Start at the alerting source. Pull everything 203.0.113.66 did to web-01 to find the entry point and whether the shell interaction succeeded.\"}",
+          "result_summary": "16 matching lines.\nweb_access.log:13: 203.0.113.66 - - [31/Jul/2026:02:14:02 +0000] \"GET /admin HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:14: 203.0.113.66 - - [31/Jul/2026:02:14:07 +0000] \"GET /.env HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:15: 203.0.113.66 - - [31/Jul/2026:02:14:11 +0000] \"GET /wp-login.php HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:16: 203.0.113.66 - - [31/Jul/2026:02:14:19 +0000] \"GET /backup.zip HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:17: 203.0.113.66 - - [31/Jul/2026:02:14:26 +0000] \"GET /uploads/ HTTP/1.1\" 403 199 \"-\" \"python-requests/2.31.0\"\nweb_access.log:18: 203.0.113.66 - - [31/Jul/2026:02:15:40 +0000] \"GET /portal/upload.php HTTP/1.1\" 200 3312 \"-\" \"python-requests/2.31.0\"\nweb_access.log:19: 203.0.113.66 - - [31/Jul/2026:02:17:33 +0000] \"POST /portal/upload.php HTTP/1.1\" 200 512 \"-\" \"python-requests/2.31.0\"\nweb_access.log:20: 203.0.113.66 - - [31/Jul/2026:02:17:58 +0000] \"GET /uploads/status.php?cmd=id HTTP/1.1\" 200 74 \"-\" \"python-requests/2.31.0\"\n... 8 further matching lines not shown.",
+          "rows": [
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:02 +0000] \"GET /admin HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 13
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:07 +0000] \"GET /.env HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 14
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:11 +0000] \"GET /wp-login.php HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 15
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:19 +0000] \"GET /backup.zip HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 16
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:26 +0000] \"GET /uploads/ HTTP/1.1\" 403 199 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 17
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:15:40 +0000] \"GET /portal/upload.php HTTP/1.1\" 200 3312 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 18
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:17:33 +0000] \"POST /portal/upload.php HTTP/1.1\" 200 512 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 19
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:17:58 +0000] \"GET /uploads/status.php?cmd=id HTTP/1.1\" 200 74 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 20
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:18:44 +0000] \"GET /uploads/status.php?cmd=whoami HTTP/1.1\" 200 9 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 21
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:19:02 +0000] \"GET /uploads/status.php?cmd=uname%20-a HTTP/1.1\" 200 131 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 22
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:19:20 +0000] \"GET /uploads/status.php?cmd=cat%20/etc/shadow HTTP/1.1\" 200 1284 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 24
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:20:05 +0000] \"GET /uploads/status.php?cmd=cat%20/etc/passwd HTTP/1.1\" 200 2201 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 25
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:21:37 +0000] \"GET /uploads/status.php?cmd=ls%20-la%20/home/svc_deploy/.ssh HTTP/1.1\" 200 318 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 26
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:22:04 +0000] \"GET /uploads/status.php?cmd=cat%20/home/svc_deploy/.ssh/id_rsa HTTP/1.1\" 200 1679 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 27
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:24:33 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20hostname HTTP/1.1\" 200 6 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 28
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:26:14 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20mysqldump HTTP/1.1\" 200 44 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 29
+            }
+          ],
+          "matched": 16,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 2,
+          "tool": "query_auth_logs",
+          "args": {
+            "host": "web-01",
+            "start": "02:15:00"
+          },
+          "reasoning": "The web shell ran commands as the web user and read /etc/shadow and an SSH private key. Check web-01 auth.log for privilege escalation attempts.",
+          "raw_model_output": "{\"tool\": \"query_auth_logs\", \"args\": {\"host\": \"web-01\", \"start\": \"02:15:00\"}, \"reasoning\": \"The web shell ran commands as the web user and read /etc/shadow and an SSH private key. Check web-01 auth.log for privilege escalation attempts.\"}",
+          "result_summary": "6 matching lines.\nauth.log:14: Jul 31 02:22:10 web-01 sudo: pam_unix(sudo:auth): authentication failure; logname= uid=33 euid=0 tty= ruser= rhost=  user=www-data\nauth.log:15: Jul 31 02:22:41 web-01 su: FAILED SU (to root) www-data on none\nauth.log:21: Jul 31 03:00:01 web-01 CRON[5233]: pam_unix(cron:session): session opened for user root by (uid=0)\nauth.log:22: Jul 31 03:00:01 web-01 CRON[5233]: pam_unix(cron:session): session closed for user root\nauth.log:25: Jul 31 04:00:01 web-01 CRON[6011]: pam_unix(cron:session): session opened for user root by (uid=0)\nauth.log:26: Jul 31 04:00:01 web-01 CRON[6011]: pam_unix(cron:session): session closed for user root",
+          "rows": [
+            {
+              "raw": "Jul 31 02:22:10 web-01 sudo: pam_unix(sudo:auth): authentication failure; logname= uid=33 euid=0 tty= ruser= rhost=  user=www-data",
+              "source": "auth.log",
+              "line": 14
+            },
+            {
+              "raw": "Jul 31 02:22:41 web-01 su: FAILED SU (to root) www-data on none",
+              "source": "auth.log",
+              "line": 15
+            },
+            {
+              "raw": "Jul 31 03:00:01 web-01 CRON[5233]: pam_unix(cron:session): session opened for user root by (uid=0)",
+              "source": "auth.log",
+              "line": 21
+            },
+            {
+              "raw": "Jul 31 03:00:01 web-01 CRON[5233]: pam_unix(cron:session): session closed for user root",
+              "source": "auth.log",
+              "line": 22
+            },
+            {
+              "raw": "Jul 31 04:00:01 web-01 CRON[6011]: pam_unix(cron:session): session opened for user root by (uid=0)",
+              "source": "auth.log",
+              "line": 25
+            },
+            {
+              "raw": "Jul 31 04:00:01 web-01 CRON[6011]: pam_unix(cron:session): session closed for user root",
+              "source": "auth.log",
+              "line": 26
+            }
+          ],
+          "matched": 6,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.01
+        },
+        {
+          "n": 3,
+          "tool": "query_auth_logs",
+          "args": {
+            "user": "svc_deploy",
+            "start": "02:20:00"
+          },
+          "reasoning": "The shell read /home/svc_deploy/.ssh/id_rsa. Follow that account across every host to see if the stolen key was used to move laterally.",
+          "raw_model_output": "{\"tool\": \"query_auth_logs\", \"args\": {\"user\": \"svc_deploy\", \"start\": \"02:20:00\"}, \"reasoning\": \"The shell read /home/svc_deploy/.ssh/id_rsa. Follow that account across every host to see if the stolen key was used to move laterally.\"}",
+          "result_summary": "5 matching lines.\nauth.log:16: Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf\nauth.log:17: Jul 31 02:24:51 db-01 sshd[20714]: pam_unix(sshd:session): session opened for user svc_deploy by (uid=0)\nauth.log:18: Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql\nauth.log:19: Jul 31 02:27:12 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/tmp/.cache ; USER=root ; COMMAND=/bin/tar -czf /tmp/.cache/db.tgz /tmp/.cache/db.sql\nauth.log:20: Jul 31 02:33:04 db-01 sshd[20714]: pam_unix(sshd:session): session closed for user svc_deploy",
+          "rows": [
+            {
+              "raw": "Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf",
+              "source": "auth.log",
+              "line": 16
+            },
+            {
+              "raw": "Jul 31 02:24:51 db-01 sshd[20714]: pam_unix(sshd:session): session opened for user svc_deploy by (uid=0)",
+              "source": "auth.log",
+              "line": 17
+            },
+            {
+              "raw": "Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql",
+              "source": "auth.log",
+              "line": 18
+            },
+            {
+              "raw": "Jul 31 02:27:12 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/tmp/.cache ; USER=root ; COMMAND=/bin/tar -czf /tmp/.cache/db.tgz /tmp/.cache/db.sql",
+              "source": "auth.log",
+              "line": 19
+            },
+            {
+              "raw": "Jul 31 02:33:04 db-01 sshd[20714]: pam_unix(sshd:session): session closed for user svc_deploy",
+              "source": "auth.log",
+              "line": 20
+            }
+          ],
+          "matched": 5,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 4,
+          "tool": "query_firewall",
+          "args": {
+            "host": "db-01",
+            "start": "02:20:00"
+          },
+          "reasoning": "svc_deploy logged into db-01 from 10.0.1.10 and dumped all databases. Check db-01's firewall flows for the data leaving.",
+          "raw_model_output": "{\"tool\": \"query_firewall\", \"args\": {\"host\": \"db-01\", \"start\": \"02:20:00\"}, \"reasoning\": \"svc_deploy logged into db-01 from 10.0.1.10 and dumped all databases. Check db-01's firewall flows for the data leaving.\"}",
+          "result_summary": "4 matching lines.\nfirewall.log:10: 2026-07-31T02:24:49Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.1.10 SPT=43122 DST=10.0.2.20 DPT=22 BYTES=128440 HOST=db-01\nfirewall.log:11: 2026-07-31T02:26:31Z fw-edge ACTION=DENY PROTO=TCP SRC=45.83.64.19 SPT=6001 DST=10.0.2.20 DPT=3306 BYTES=0 HOST=db-01\nfirewall.log:12: 2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01\nfirewall.log:14: 2026-07-31T03:12:55Z fw-edge ACTION=ALLOW PROTO=TCP SRC=198.51.100.24 SPT=51234 DST=10.0.2.20 DPT=22 BYTES=1820 HOST=db-01",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:24:49Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.1.10 SPT=43122 DST=10.0.2.20 DPT=22 BYTES=128440 HOST=db-01",
+              "source": "firewall.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:26:31Z fw-edge ACTION=DENY PROTO=TCP SRC=45.83.64.19 SPT=6001 DST=10.0.2.20 DPT=3306 BYTES=0 HOST=db-01",
+              "source": "firewall.log",
+              "line": 11
+            },
+            {
+              "raw": "2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01",
+              "source": "firewall.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T03:12:55Z fw-edge ACTION=ALLOW PROTO=TCP SRC=198.51.100.24 SPT=51234 DST=10.0.2.20 DPT=22 BYTES=1820 HOST=db-01",
+              "source": "firewall.log",
+              "line": 14
+            }
+          ],
+          "matched": 4,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 5,
+          "tool": "query_firewall",
+          "args": {
+            "ip": "203.0.113.66"
+          },
+          "reasoning": "Confirm whether the exfil destination is the same 203.0.113.66 that served the payload -- that closes the loop from initial access to exfiltration.",
+          "raw_model_output": "{\"tool\": \"query_firewall\", \"args\": {\"ip\": \"203.0.113.66\"}, \"reasoning\": \"Confirm whether the exfil destination is the same 203.0.113.66 that served the payload -- that closes the loop from initial access to exfiltration.\"}",
+          "result_summary": "4 matching lines.\nfirewall.log:7: 2026-07-31T02:13:55Z fw-edge ACTION=ALLOW PROTO=TCP SRC=203.0.113.66 SPT=55112 DST=10.0.1.10 DPT=443 BYTES=3120 HOST=web-01\nfirewall.log:8: 2026-07-31T02:17:30Z fw-edge ACTION=ALLOW PROTO=TCP SRC=203.0.113.66 SPT=55180 DST=10.0.1.10 DPT=443 BYTES=41288 HOST=web-01\nfirewall.log:9: 2026-07-31T02:19:20Z fw-edge ACTION=ALLOW PROTO=TCP SRC=203.0.113.66 SPT=55204 DST=10.0.1.10 DPT=443 BYTES=6620 HOST=web-01\nfirewall.log:12: 2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:13:55Z fw-edge ACTION=ALLOW PROTO=TCP SRC=203.0.113.66 SPT=55112 DST=10.0.1.10 DPT=443 BYTES=3120 HOST=web-01",
+              "source": "firewall.log",
+              "line": 7
+            },
+            {
+              "raw": "2026-07-31T02:17:30Z fw-edge ACTION=ALLOW PROTO=TCP SRC=203.0.113.66 SPT=55180 DST=10.0.1.10 DPT=443 BYTES=41288 HOST=web-01",
+              "source": "firewall.log",
+              "line": 8
+            },
+            {
+              "raw": "2026-07-31T02:19:20Z fw-edge ACTION=ALLOW PROTO=TCP SRC=203.0.113.66 SPT=55204 DST=10.0.1.10 DPT=443 BYTES=6620 HOST=web-01",
+              "source": "firewall.log",
+              "line": 9
+            },
+            {
+              "raw": "2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01",
+              "source": "firewall.log",
+              "line": 12
+            }
+          ],
+          "matched": 4,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 6,
+          "tool": "finish",
+          "args": {
+            "verdict": "Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned."
+          },
+          "reasoning": "The chain is complete from initial access through exfiltration with no gaps.",
+          "raw_model_output": "{\"tool\": \"finish\", \"args\": {\"verdict\": \"Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned.\"}, \"reasoning\": \"The chain is complete from initial access through exfiltration with no gaps.\"}",
+          "result_summary": "Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned.",
+          "rows": [],
+          "matched": 0,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        }
+      ],
+      "verdict": "Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned.",
+      "stop_reason": "finish",
+      "report": {
+        "timeline": [
+          {
+            "time": "02:17:33",
+            "host": "web-01",
+            "event": "Web shell uploaded through the portal upload endpoint (HTTP 200)",
+            "mitre_id": "T1190",
+            "source": "web_access.log",
+            "line": 19,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:17:33 +0000] \"POST /portal/upload.php HTTP/1.1\" 200 512 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exploit Public-Facing Application",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:17:58",
+            "host": "web-01",
+            "event": "First web shell command executed: id",
+            "mitre_id": "T1505.003",
+            "source": "web_access.log",
+            "line": 20,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:17:58 +0000] \"GET /uploads/status.php?cmd=id HTTP/1.1\" 200 74 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Server Software Component: Web Shell",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:19:20",
+            "host": "web-01",
+            "event": "Password hash file /etc/shadow read through the web shell",
+            "mitre_id": "T1003",
+            "source": "web_access.log",
+            "line": 24,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:19:20 +0000] \"GET /uploads/status.php?cmd=cat%20/etc/shadow HTTP/1.1\" 200 1284 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "OS Credential Dumping",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:22:04",
+            "host": "web-01",
+            "event": "svc_deploy SSH private key stolen via the web shell",
+            "mitre_id": "T1003",
+            "source": "web_access.log",
+            "line": 27,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:22:04 +0000] \"GET /uploads/status.php?cmd=cat%20/home/svc_deploy/.ssh/id_rsa HTTP/1.1\" 200 1679 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "OS Credential Dumping",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:22:41",
+            "host": "web-01",
+            "event": "Failed privilege escalation attempt by the web user www-data",
+            "mitre_id": "T1059",
+            "source": "auth.log",
+            "line": 15,
+            "raw": "Jul 31 02:22:41 web-01 su: FAILED SU (to root) www-data on none",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Command and Scripting Interpreter",
+            "mitre_tactic": "Execution"
+          },
+          {
+            "time": "02:24:33",
+            "host": "web-01",
+            "event": "Web shell reached out to db-01 over SSH as svc_deploy",
+            "mitre_id": "T1021",
+            "source": "web_access.log",
+            "line": 28,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:24:33 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20hostname HTTP/1.1\" 200 6 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Remote Services",
+            "mitre_tactic": "Lateral Movement"
+          },
+          {
+            "time": "02:24:51",
+            "host": "db-01",
+            "event": "SSH login to db-01 as svc_deploy from web-01 using the stolen key",
+            "mitre_id": "T1021",
+            "source": "auth.log",
+            "line": 16,
+            "raw": "Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Remote Services",
+            "mitre_tactic": "Lateral Movement"
+          },
+          {
+            "time": "02:25:30",
+            "host": "db-01",
+            "event": "Full database dump taken as root on db-01",
+            "mitre_id": "T1059",
+            "source": "auth.log",
+            "line": 18,
+            "raw": "Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Command and Scripting Interpreter",
+            "mitre_tactic": "Execution"
+          },
+          {
+            "time": "02:26:14",
+            "host": "web-01",
+            "event": "Web shell invoked mysqldump on db-01 through the SSH session",
+            "mitre_id": "T1059",
+            "source": "web_access.log",
+            "line": 29,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:26:14 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20mysqldump HTTP/1.1\" 200 44 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Command and Scripting Interpreter",
+            "mitre_tactic": "Execution"
+          },
+          {
+            "time": "02:31:07",
+            "host": "db-01",
+            "event": "2.75 GiB exfiltrated from db-01 to the attacker IP",
+            "mitre_id": "T1041",
+            "source": "firewall.log",
+            "line": 12,
+            "raw": "2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          }
+        ],
+        "summary": "An external host at 203.0.113.66 compromised the public web server web-01 and used it as a stepping stone to the database server db-01, ending in a bulk data theft.\n\nInitial access: after five minutes of probing for common paths, the attacker POSTed to /portal/upload.php at 02:17:33 and planted a web shell at /uploads/status.php. The upload endpoint accepted an executable PHP file, which is the root cause.\n\nExecution and credential access: from 02:17:58 the attacker ran commands through the shell as www-data -- id, whoami, uname -- then read /etc/shadow and, at 02:22:04, svc_deploy's SSH private key. An attempt to escalate to root on web-01 failed.\n\nLateral movement: the stolen key worked. At 02:24:51 svc_deploy authenticated to db-01 from web-01 (10.0.1.10) and immediately ran mysqldump --all-databases as root, writing the dump to /tmp/.cache and compressing it.\n\nExfiltration: at 02:31:07 db-01 sent 2.75 GiB to 203.0.113.66 on port 443 -- the same address that served the payload 14 minutes earlier. Total dwell time from first probe to completed theft was 17 minutes.\n\nBoth hosts should be treated as compromised and svc_deploy's key as burned.",
+        "reasoning": "The alert only showed cmd= parameters on web-01. Pulling every request from 203.0.113.66 revealed the preceding POST that created the shell, which established initial access. The shell reading an SSH private key was the pivot signal: following svc_deploy across hosts rather than staying on web-01 surfaced the db-01 login from web-01's address, tying the two hosts together. The firewall query then showed the egress destination equals the initial-access source, which is what upgrades this from two separate alerts to one intrusion with confirmed data loss.",
+        "verdict": "true_positive",
+        "severity": "critical",
+        "recommendations": [
+          "Isolate web-01 and db-01 at the network layer; preserve disk and memory first.",
+          "Revoke svc_deploy's SSH key everywhere and rotate every credential in the dump.",
+          "Block 203.0.113.66 at the perimeter and hunt for the same IP in other log sources.",
+          "Remove /uploads/status.php and fix /portal/upload.php to reject executable content.",
+          "Treat all database contents as disclosed and start breach-notification review."
+        ],
+        "filter_audit": {
+          "entries_proposed": 10,
+          "entries_verified": 10,
+          "entries_dropped": 0,
+          "citations_repaired": 0,
+          "dropped": []
+        },
+        "mitre_coverage": [
+          {
+            "id": "T1190",
+            "name": "Exploit Public-Facing Application",
+            "tactic": "Initial Access"
+          },
+          {
+            "id": "T1505.003",
+            "name": "Server Software Component: Web Shell",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1003",
+            "name": "OS Credential Dumping",
+            "tactic": "Credential Access"
+          },
+          {
+            "id": "T1059",
+            "name": "Command and Scripting Interpreter",
+            "tactic": "Execution"
+          },
+          {
+            "id": "T1021",
+            "name": "Remote Services",
+            "tactic": "Lateral Movement"
+          },
+          {
+            "id": "T1041",
+            "name": "Exfiltration Over C2 Channel",
+            "tactic": "Exfiltration"
+          }
+        ],
+        "evidence_lines_available": 34
+      },
+      "evidence_lines": 35
+    },
+    "ALRT-1042": {
+      "alert": {
+        "id": "ALRT-1042",
+        "time": "2026-07-31T02:31:07Z",
+        "severity": "high",
+        "title": "Large outbound transfer from db-01 to external host",
+        "host": "db-01",
+        "src_ip": "10.0.2.20",
+        "rule": "EGRESS-VOLUME-ANOMALY",
+        "detail": "2.75 GiB egress from db-01 to 203.0.113.66:443, ~90x the host's nightly baseline."
+      },
+      "provider": "scripted",
+      "model_url": "scripted",
+      "started_at": "2026-08-01T13:48:25+00:00",
+      "finished_at": "2026-08-01T13:48:25+00:00",
+      "status": "done",
+      "steps": [
+        {
+          "n": 1,
+          "tool": "query_firewall",
+          "args": {
+            "host": "db-01",
+            "start": "02:00:00"
+          },
+          "reasoning": "Start at the flow that alerted. Pull db-01's firewall activity around the transfer to see the destination and what else the host was talking to.",
+          "raw_model_output": "{\"tool\": \"query_firewall\", \"args\": {\"host\": \"db-01\", \"start\": \"02:00:00\"}, \"reasoning\": \"Start at the flow that alerted. Pull db-01's firewall activity around the transfer to see the destination and what else the host was talking to.\"}",
+          "result_summary": "4 matching lines.\nfirewall.log:10: 2026-07-31T02:24:49Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.1.10 SPT=43122 DST=10.0.2.20 DPT=22 BYTES=128440 HOST=db-01\nfirewall.log:11: 2026-07-31T02:26:31Z fw-edge ACTION=DENY PROTO=TCP SRC=45.83.64.19 SPT=6001 DST=10.0.2.20 DPT=3306 BYTES=0 HOST=db-01\nfirewall.log:12: 2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01\nfirewall.log:14: 2026-07-31T03:12:55Z fw-edge ACTION=ALLOW PROTO=TCP SRC=198.51.100.24 SPT=51234 DST=10.0.2.20 DPT=22 BYTES=1820 HOST=db-01",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:24:49Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.1.10 SPT=43122 DST=10.0.2.20 DPT=22 BYTES=128440 HOST=db-01",
+              "source": "firewall.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:26:31Z fw-edge ACTION=DENY PROTO=TCP SRC=45.83.64.19 SPT=6001 DST=10.0.2.20 DPT=3306 BYTES=0 HOST=db-01",
+              "source": "firewall.log",
+              "line": 11
+            },
+            {
+              "raw": "2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01",
+              "source": "firewall.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T03:12:55Z fw-edge ACTION=ALLOW PROTO=TCP SRC=198.51.100.24 SPT=51234 DST=10.0.2.20 DPT=22 BYTES=1820 HOST=db-01",
+              "source": "firewall.log",
+              "line": 14
+            }
+          ],
+          "matched": 4,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 2,
+          "tool": "query_auth_logs",
+          "args": {
+            "host": "db-01",
+            "start": "02:00:00"
+          },
+          "reasoning": "2.75 GiB left db-01 at 02:31. Find out who was logged into that host in the half hour before, and where they came from.",
+          "raw_model_output": "{\"tool\": \"query_auth_logs\", \"args\": {\"host\": \"db-01\", \"start\": \"02:00:00\"}, \"reasoning\": \"2.75 GiB left db-01 at 02:31. Find out who was logged into that host in the half hour before, and where they came from.\"}",
+          "result_summary": "7 matching lines.\nauth.log:16: Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf\nauth.log:17: Jul 31 02:24:51 db-01 sshd[20714]: pam_unix(sshd:session): session opened for user svc_deploy by (uid=0)\nauth.log:18: Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql\nauth.log:19: Jul 31 02:27:12 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/tmp/.cache ; USER=root ; COMMAND=/bin/tar -czf /tmp/.cache/db.tgz /tmp/.cache/db.sql\nauth.log:20: Jul 31 02:33:04 db-01 sshd[20714]: pam_unix(sshd:session): session closed for user svc_deploy\nauth.log:23: Jul 31 03:12:55 db-01 sshd[21980]: Failed password for invalid user oracle from 198.51.100.24 port 51234 ssh2\nauth.log:24: Jul 31 03:12:58 db-01 sshd[21982]: Failed password for invalid user postgres from 198.51.100.24 port 51240 ssh2",
+          "rows": [
+            {
+              "raw": "Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf",
+              "source": "auth.log",
+              "line": 16
+            },
+            {
+              "raw": "Jul 31 02:24:51 db-01 sshd[20714]: pam_unix(sshd:session): session opened for user svc_deploy by (uid=0)",
+              "source": "auth.log",
+              "line": 17
+            },
+            {
+              "raw": "Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql",
+              "source": "auth.log",
+              "line": 18
+            },
+            {
+              "raw": "Jul 31 02:27:12 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/tmp/.cache ; USER=root ; COMMAND=/bin/tar -czf /tmp/.cache/db.tgz /tmp/.cache/db.sql",
+              "source": "auth.log",
+              "line": 19
+            },
+            {
+              "raw": "Jul 31 02:33:04 db-01 sshd[20714]: pam_unix(sshd:session): session closed for user svc_deploy",
+              "source": "auth.log",
+              "line": 20
+            },
+            {
+              "raw": "Jul 31 03:12:55 db-01 sshd[21980]: Failed password for invalid user oracle from 198.51.100.24 port 51234 ssh2",
+              "source": "auth.log",
+              "line": 23
+            },
+            {
+              "raw": "Jul 31 03:12:58 db-01 sshd[21982]: Failed password for invalid user postgres from 198.51.100.24 port 51240 ssh2",
+              "source": "auth.log",
+              "line": 24
+            }
+          ],
+          "matched": 7,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 3,
+          "tool": "query_web_logs",
+          "args": {
+            "src_ip": "203.0.113.66"
+          },
+          "reasoning": "The SSH session into db-01 came from web-01, and the egress destination 203.0.113.66 is external. Check what that address was doing against the public web server.",
+          "raw_model_output": "{\"tool\": \"query_web_logs\", \"args\": {\"src_ip\": \"203.0.113.66\"}, \"reasoning\": \"The SSH session into db-01 came from web-01, and the egress destination 203.0.113.66 is external. Check what that address was doing against the public web server.\"}",
+          "result_summary": "16 matching lines.\nweb_access.log:13: 203.0.113.66 - - [31/Jul/2026:02:14:02 +0000] \"GET /admin HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:14: 203.0.113.66 - - [31/Jul/2026:02:14:07 +0000] \"GET /.env HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:15: 203.0.113.66 - - [31/Jul/2026:02:14:11 +0000] \"GET /wp-login.php HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:16: 203.0.113.66 - - [31/Jul/2026:02:14:19 +0000] \"GET /backup.zip HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"\nweb_access.log:17: 203.0.113.66 - - [31/Jul/2026:02:14:26 +0000] \"GET /uploads/ HTTP/1.1\" 403 199 \"-\" \"python-requests/2.31.0\"\nweb_access.log:18: 203.0.113.66 - - [31/Jul/2026:02:15:40 +0000] \"GET /portal/upload.php HTTP/1.1\" 200 3312 \"-\" \"python-requests/2.31.0\"\nweb_access.log:19: 203.0.113.66 - - [31/Jul/2026:02:17:33 +0000] \"POST /portal/upload.php HTTP/1.1\" 200 512 \"-\" \"python-requests/2.31.0\"\nweb_access.log:20: 203.0.113.66 - - [31/Jul/2026:02:17:58 +0000] \"GET /uploads/status.php?cmd=id HTTP/1.1\" 200 74 \"-\" \"python-requests/2.31.0\"\n... 8 further matching lines not shown.",
+          "rows": [
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:02 +0000] \"GET /admin HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 13
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:07 +0000] \"GET /.env HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 14
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:11 +0000] \"GET /wp-login.php HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 15
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:19 +0000] \"GET /backup.zip HTTP/1.1\" 404 162 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 16
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:14:26 +0000] \"GET /uploads/ HTTP/1.1\" 403 199 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 17
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:15:40 +0000] \"GET /portal/upload.php HTTP/1.1\" 200 3312 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 18
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:17:33 +0000] \"POST /portal/upload.php HTTP/1.1\" 200 512 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 19
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:17:58 +0000] \"GET /uploads/status.php?cmd=id HTTP/1.1\" 200 74 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 20
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:18:44 +0000] \"GET /uploads/status.php?cmd=whoami HTTP/1.1\" 200 9 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 21
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:19:02 +0000] \"GET /uploads/status.php?cmd=uname%20-a HTTP/1.1\" 200 131 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 22
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:19:20 +0000] \"GET /uploads/status.php?cmd=cat%20/etc/shadow HTTP/1.1\" 200 1284 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 24
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:20:05 +0000] \"GET /uploads/status.php?cmd=cat%20/etc/passwd HTTP/1.1\" 200 2201 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 25
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:21:37 +0000] \"GET /uploads/status.php?cmd=ls%20-la%20/home/svc_deploy/.ssh HTTP/1.1\" 200 318 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 26
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:22:04 +0000] \"GET /uploads/status.php?cmd=cat%20/home/svc_deploy/.ssh/id_rsa HTTP/1.1\" 200 1679 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 27
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:24:33 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20hostname HTTP/1.1\" 200 6 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 28
+            },
+            {
+              "raw": "203.0.113.66 - - [31/Jul/2026:02:26:14 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20mysqldump HTTP/1.1\" 200 44 \"-\" \"python-requests/2.31.0\"",
+              "source": "web_access.log",
+              "line": 29
+            }
+          ],
+          "matched": 16,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 4,
+          "tool": "query_auth_logs",
+          "args": {
+            "user": "svc_deploy"
+          },
+          "reasoning": "svc_deploy is the account that ran mysqldump on db-01 and whose key the web shell read. Follow it across every host to bound the blast radius.",
+          "raw_model_output": "{\"tool\": \"query_auth_logs\", \"args\": {\"user\": \"svc_deploy\"}, \"reasoning\": \"svc_deploy is the account that ran mysqldump on db-01 and whose key the web shell read. Follow it across every host to bound the blast radius.\"}",
+          "result_summary": "8 matching lines.\nauth.log:3: Jul 31 00:41:12 web-01 CRON[2210]: pam_unix(cron:session): session opened for user svc_deploy by (uid=0)\nauth.log:4: Jul 31 00:41:14 web-01 sudo:  svc_deploy : TTY=none ; PWD=/opt/app ; USER=root ; COMMAND=/usr/local/bin/deploy.sh --release 2026.07.31\nauth.log:5: Jul 31 00:43:02 web-01 CRON[2210]: pam_unix(cron:session): session closed for user svc_deploy\nauth.log:16: Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf\nauth.log:17: Jul 31 02:24:51 db-01 sshd[20714]: pam_unix(sshd:session): session opened for user svc_deploy by (uid=0)\nauth.log:18: Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql\nauth.log:19: Jul 31 02:27:12 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/tmp/.cache ; USER=root ; COMMAND=/bin/tar -czf /tmp/.cache/db.tgz /tmp/.cache/db.sql\nauth.log:20: Jul 31 02:33:04 db-01 sshd[20714]: pam_unix(sshd:session): session closed for user svc_deploy",
+          "rows": [
+            {
+              "raw": "Jul 31 00:41:12 web-01 CRON[2210]: pam_unix(cron:session): session opened for user svc_deploy by (uid=0)",
+              "source": "auth.log",
+              "line": 3
+            },
+            {
+              "raw": "Jul 31 00:41:14 web-01 sudo:  svc_deploy : TTY=none ; PWD=/opt/app ; USER=root ; COMMAND=/usr/local/bin/deploy.sh --release 2026.07.31",
+              "source": "auth.log",
+              "line": 4
+            },
+            {
+              "raw": "Jul 31 00:43:02 web-01 CRON[2210]: pam_unix(cron:session): session closed for user svc_deploy",
+              "source": "auth.log",
+              "line": 5
+            },
+            {
+              "raw": "Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf",
+              "source": "auth.log",
+              "line": 16
+            },
+            {
+              "raw": "Jul 31 02:24:51 db-01 sshd[20714]: pam_unix(sshd:session): session opened for user svc_deploy by (uid=0)",
+              "source": "auth.log",
+              "line": 17
+            },
+            {
+              "raw": "Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql",
+              "source": "auth.log",
+              "line": 18
+            },
+            {
+              "raw": "Jul 31 02:27:12 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/tmp/.cache ; USER=root ; COMMAND=/bin/tar -czf /tmp/.cache/db.tgz /tmp/.cache/db.sql",
+              "source": "auth.log",
+              "line": 19
+            },
+            {
+              "raw": "Jul 31 02:33:04 db-01 sshd[20714]: pam_unix(sshd:session): session closed for user svc_deploy",
+              "source": "auth.log",
+              "line": 20
+            }
+          ],
+          "matched": 8,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 5,
+          "tool": "finish",
+          "args": {
+            "verdict": "Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned."
+          },
+          "reasoning": "The chain is complete from initial access through exfiltration with no gaps.",
+          "raw_model_output": "{\"tool\": \"finish\", \"args\": {\"verdict\": \"Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned.\"}, \"reasoning\": \"The chain is complete from initial access through exfiltration with no gaps.\"}",
+          "result_summary": "Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned.",
+          "rows": [],
+          "matched": 0,
+          "error": null,
+          "at": "2026-08-01T13:48:25+00:00",
+          "seconds": 0.0
+        }
+      ],
+      "verdict": "Confirmed compromise. 203.0.113.66 uploaded a web shell to /uploads/status.php via /portal/upload.php on web-01 at 02:17:33, executed commands through it, read /etc/shadow and svc_deploy's SSH private key, used that key to log into db-01 at 02:24:51, dumped all databases as root, and exfiltrated 2.75 GiB from db-01 back to 203.0.113.66:443 at 02:31:07. Initial access and exfiltration share the same external IP. web-01 and db-01 are both compromised; svc_deploy's key is burned.",
+      "stop_reason": "finish",
+      "report": {
+        "timeline": [
+          {
+            "time": "02:17:33",
+            "host": "web-01",
+            "event": "Web shell uploaded through the portal upload endpoint (HTTP 200)",
+            "mitre_id": "T1190",
+            "source": "web_access.log",
+            "line": 19,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:17:33 +0000] \"POST /portal/upload.php HTTP/1.1\" 200 512 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exploit Public-Facing Application",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:17:58",
+            "host": "web-01",
+            "event": "First web shell command executed: id",
+            "mitre_id": "T1505.003",
+            "source": "web_access.log",
+            "line": 20,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:17:58 +0000] \"GET /uploads/status.php?cmd=id HTTP/1.1\" 200 74 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Server Software Component: Web Shell",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:19:20",
+            "host": "web-01",
+            "event": "Password hash file /etc/shadow read through the web shell",
+            "mitre_id": "T1003",
+            "source": "web_access.log",
+            "line": 24,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:19:20 +0000] \"GET /uploads/status.php?cmd=cat%20/etc/shadow HTTP/1.1\" 200 1284 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "OS Credential Dumping",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:22:04",
+            "host": "web-01",
+            "event": "svc_deploy SSH private key stolen via the web shell",
+            "mitre_id": "T1003",
+            "source": "web_access.log",
+            "line": 27,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:22:04 +0000] \"GET /uploads/status.php?cmd=cat%20/home/svc_deploy/.ssh/id_rsa HTTP/1.1\" 200 1679 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "OS Credential Dumping",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:24:33",
+            "host": "web-01",
+            "event": "Web shell reached out to db-01 over SSH as svc_deploy",
+            "mitre_id": "T1021",
+            "source": "web_access.log",
+            "line": 28,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:24:33 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20hostname HTTP/1.1\" 200 6 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Remote Services",
+            "mitre_tactic": "Lateral Movement"
+          },
+          {
+            "time": "02:24:51",
+            "host": "db-01",
+            "event": "SSH login to db-01 as svc_deploy from web-01 using the stolen key",
+            "mitre_id": "T1021",
+            "source": "auth.log",
+            "line": 16,
+            "raw": "Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Remote Services",
+            "mitre_tactic": "Lateral Movement"
+          },
+          {
+            "time": "02:25:30",
+            "host": "db-01",
+            "event": "Full database dump taken as root on db-01",
+            "mitre_id": "T1059",
+            "source": "auth.log",
+            "line": 18,
+            "raw": "Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Command and Scripting Interpreter",
+            "mitre_tactic": "Execution"
+          },
+          {
+            "time": "02:26:14",
+            "host": "web-01",
+            "event": "Web shell invoked mysqldump on db-01 through the SSH session",
+            "mitre_id": "T1059",
+            "source": "web_access.log",
+            "line": 29,
+            "raw": "203.0.113.66 - - [31/Jul/2026:02:26:14 +0000] \"GET /uploads/status.php?cmd=ssh%20-i%20/tmp/.k%20svc_deploy@10.0.2.20%20mysqldump HTTP/1.1\" 200 44 \"-\" \"python-requests/2.31.0\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Command and Scripting Interpreter",
+            "mitre_tactic": "Execution"
+          },
+          {
+            "time": "02:31:07",
+            "host": "db-01",
+            "event": "2.75 GiB exfiltrated from db-01 to the attacker IP",
+            "mitre_id": "T1041",
+            "source": "firewall.log",
+            "line": 12,
+            "raw": "2026-07-31T02:31:07Z fw-edge ACTION=ALLOW PROTO=TCP SRC=10.0.2.20 SPT=51442 DST=203.0.113.66 DPT=443 BYTES=2952790016 HOST=db-01",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          }
+        ],
+        "summary": "An external host at 203.0.113.66 compromised the public web server web-01 and used it as a stepping stone to the database server db-01, ending in a bulk data theft.\n\nInitial access: after five minutes of probing for common paths, the attacker POSTed to /portal/upload.php at 02:17:33 and planted a web shell at /uploads/status.php. The upload endpoint accepted an executable PHP file, which is the root cause.\n\nExecution and credential access: from 02:17:58 the attacker ran commands through the shell as www-data -- id, whoami, uname -- then read /etc/shadow and, at 02:22:04, svc_deploy's SSH private key. An attempt to escalate to root on web-01 failed.\n\nLateral movement: the stolen key worked. At 02:24:51 svc_deploy authenticated to db-01 from web-01 (10.0.1.10) and immediately ran mysqldump --all-databases as root, writing the dump to /tmp/.cache and compressing it.\n\nExfiltration: at 02:31:07 db-01 sent 2.75 GiB to 203.0.113.66 on port 443 -- the same address that served the payload 14 minutes earlier. Total dwell time from first probe to completed theft was 17 minutes.\n\nBoth hosts should be treated as compromised and svc_deploy's key as burned.",
+        "reasoning": "The alert only showed cmd= parameters on web-01. Pulling every request from 203.0.113.66 revealed the preceding POST that created the shell, which established initial access. The shell reading an SSH private key was the pivot signal: following svc_deploy across hosts rather than staying on web-01 surfaced the db-01 login from web-01's address, tying the two hosts together. The firewall query then showed the egress destination equals the initial-access source, which is what upgrades this from two separate alerts to one intrusion with confirmed data loss.",
+        "verdict": "true_positive",
+        "severity": "critical",
+        "recommendations": [
+          "Isolate web-01 and db-01 at the network layer; preserve disk and memory first.",
+          "Revoke svc_deploy's SSH key everywhere and rotate every credential in the dump.",
+          "Block 203.0.113.66 at the perimeter and hunt for the same IP in other log sources.",
+          "Remove /uploads/status.php and fix /portal/upload.php to reject executable content.",
+          "Treat all database contents as disclosed and start breach-notification review."
+        ],
+        "filter_audit": {
+          "entries_proposed": 9,
+          "entries_verified": 9,
+          "entries_dropped": 0,
+          "citations_repaired": 0,
+          "dropped": []
+        },
+        "mitre_coverage": [
+          {
+            "id": "T1190",
+            "name": "Exploit Public-Facing Application",
+            "tactic": "Initial Access"
+          },
+          {
+            "id": "T1505.003",
+            "name": "Server Software Component: Web Shell",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1003",
+            "name": "OS Credential Dumping",
+            "tactic": "Credential Access"
+          },
+          {
+            "id": "T1021",
+            "name": "Remote Services",
+            "tactic": "Lateral Movement"
+          },
+          {
+            "id": "T1059",
+            "name": "Command and Scripting Interpreter",
+            "tactic": "Execution"
+          },
+          {
+            "id": "T1041",
+            "name": "Exfiltration Over C2 Channel",
+            "tactic": "Exfiltration"
+          }
+        ],
+        "evidence_lines_available": 30
+      },
+      "evidence_lines": 35
+    }
+  }
+}

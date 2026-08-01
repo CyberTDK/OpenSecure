@@ -1,3 +1,8 @@
 .DS_Store
 .venv/
 playground/
+__pycache__/
+*.pyc
+
+# per-alert scratch runs; cache/demo.json IS committed -- it is the demo fallback
+cache/run_*.json

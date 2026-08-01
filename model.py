@@ -133,42 +133,69 @@ def _seen(prompt, needle):
     return needle.lower() in prompt.lower()
 
 
+def _external_ip(prompt: str) -> str:
+    """The most interesting IP in the alert: prefer a routable one over RFC1918."""
+    head = prompt.split("You have taken", 1)[0]
+    ips = re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", head)
+    for ip in ips:
+        if not (ip.startswith(("10.", "192.168.", "127.")) or
+                re.match(r"172\.(1[6-9]|2\d|3[01])\.", ip)):
+            return ip
+    return ips[0] if ips else "203.0.113.66"
+
+
+def _call_sig(tool: str, args: dict) -> str:
+    """Same rendering agent.build_prompt uses, so we can spot our own past calls."""
+    return f"{tool}(" + ", ".join(f"{k}={v!r}" for k, v in args.items()) + ")"
+
+
 def _scripted_agent_step(prompt: str) -> str:
-    """Pick the next pivot from what the transcript already contains.
+    """Pick the next pivot based on which calls have already been made.
 
-    Mirrors how an analyst walks the chain: entry point -> what the shell did ->
-    who logged in -> where they went -> what left the network.
+    Keyed off the calls in the transcript rather than their results -- a query
+    that legitimately returns nothing must still advance the investigation.
     """
-    ip = "203.0.113.66"
-    m = re.search(r"src_ip[\"']?\s*[:=]\s*[\"']?(\d+\.\d+\.\d+\.\d+)", prompt)
-    if m:
-        ip = m.group(1)
+    ip = _external_ip(prompt)
 
-    steps = [
-        (lambda p: not _seen(p, "web_access.log:"),
-         {"tool": "query_web_logs", "args": {"src_ip": ip},
-          "reasoning": f"Start at the alerting source. Pull everything {ip} did to web-01 "
-                       "to find the entry point and whether the shell interaction succeeded."}),
-        (lambda p: not _seen(p, "auth.log:"),
-         {"tool": "query_auth_logs", "args": {"host": "web-01", "start": "02:15:00"},
-          "reasoning": "The webshell ran commands as the web user and read /etc/shadow and an "
-                       "SSH private key. Check web-01 auth.log for privilege escalation attempts."}),
-        (lambda p: not _seen(p, "svc_deploy"),
-         {"tool": "query_auth_logs", "args": {"user": "svc_deploy", "start": "02:20:00"},
-          "reasoning": "The shell read /home/svc_deploy/.ssh/id_rsa. Follow that account across "
-                       "every host to see if the stolen key was used to move laterally."}),
-        (lambda p: not _seen(p, "firewall.log:"),
-         {"tool": "query_firewall", "args": {"host": "db-01", "start": "02:20:00"},
-          "reasoning": "svc_deploy logged into db-01 from 10.0.1.10 and dumped all databases. "
-                       "Check db-01's firewall flows for the data leaving."}),
-        (lambda p: not _seen(p, f"DST={ip}"),
-         {"tool": "query_firewall", "args": {"ip": ip},
-          "reasoning": f"Confirm whether the exfil destination is the same {ip} that served the "
-                       "payload -- that closes the loop from initial access to exfiltration."}),
-    ]
-    for should_run, decision in steps:
-        if should_run(prompt):
-            return json.dumps(decision)
+    if "EGRESS-VOLUME-ANOMALY" in prompt.split("You have taken", 1)[0]:
+        # Alert fired on the data leaving. Walk the chain backwards.
+        plan = [
+            ("query_firewall", {"host": "db-01", "start": "02:00:00"},
+             "Start at the flow that alerted. Pull db-01's firewall activity around the "
+             "transfer to see the destination and what else the host was talking to."),
+            ("query_auth_logs", {"host": "db-01", "start": "02:00:00"},
+             "2.75 GiB left db-01 at 02:31. Find out who was logged into that host in the "
+             "half hour before, and where they came from."),
+            ("query_web_logs", {"src_ip": ip},
+             f"The SSH session into db-01 came from web-01, and the egress destination {ip} is "
+             "external. Check what that address was doing against the public web server."),
+            ("query_auth_logs", {"user": "svc_deploy"},
+             "svc_deploy is the account that ran mysqldump on db-01 and whose key the web shell "
+             "read. Follow it across every host to bound the blast radius."),
+        ]
+    else:
+        # Alert fired on the intrusion. Walk the chain forwards.
+        plan = [
+            ("query_web_logs", {"src_ip": ip},
+             f"Start at the alerting source. Pull everything {ip} did to web-01 to find the "
+             "entry point and whether the shell interaction succeeded."),
+            ("query_auth_logs", {"host": "web-01", "start": "02:15:00"},
+             "The web shell ran commands as the web user and read /etc/shadow and an SSH "
+             "private key. Check web-01 auth.log for privilege escalation attempts."),
+            ("query_auth_logs", {"user": "svc_deploy", "start": "02:20:00"},
+             "The shell read /home/svc_deploy/.ssh/id_rsa. Follow that account across every "
+             "host to see if the stolen key was used to move laterally."),
+            ("query_firewall", {"host": "db-01", "start": "02:20:00"},
+             "svc_deploy logged into db-01 from 10.0.1.10 and dumped all databases. Check "
+             "db-01's firewall flows for the data leaving."),
+            ("query_firewall", {"ip": ip},
+             f"Confirm whether the exfil destination is the same {ip} that served the payload "
+             "-- that closes the loop from initial access to exfiltration."),
+        ]
+
+    for tool, args, reasoning in plan:
+        if _call_sig(tool, args) not in prompt:
+            return json.dumps({"tool": tool, "args": args, "reasoning": reasoning})
 
     return json.dumps({
         "tool": "finish",
@@ -205,7 +232,9 @@ _TRIAGE_RULES = [
 
 
 def _scripted_triage(prompt: str) -> str:
-    alerts = extract_json(prompt) or []
+    # Pull the alert array out of the prompt body, not the example schema.
+    body = prompt.split("\nALERTS\n", 1)[-1].split("\nReturn ONLY", 1)[0]
+    alerts = extract_json(body) or []
     out = []
     for alert in alerts if isinstance(alerts, list) else []:
         rule = alert.get("rule", "")
@@ -235,7 +264,8 @@ _EVENT_RULES = [
     ("status.php?cmd=id", "First web shell command executed: id", "T1505.003"),
     ("cmd=cat%20/etc/shadow", "Password hash file /etc/shadow read through the web shell", "T1003"),
     ("cmd=cat%20/home/svc_deploy/.ssh/id_rsa", "svc_deploy SSH private key stolen via the web shell", "T1003"),
-    ("cmd=ssh", "Web shell used to SSH into db-01 as svc_deploy", "T1059"),
+    ("svc_deploy@10.0.2.20%20mysqldump", "Web shell invoked mysqldump on db-01 through the SSH session", "T1059"),
+    ("cmd=ssh", "Web shell reached out to db-01 over SSH as svc_deploy", "T1021"),
     ("su: FAILED SU", "Failed privilege escalation attempt by the web user www-data", "T1059"),
     ("Accepted publickey for svc_deploy from 10.0.1.10", "SSH login to db-01 as svc_deploy from web-01 using the stolen key", "T1021"),
     ("mysqldump --all-databases", "Full database dump taken as root on db-01", "T1059"),
@@ -252,7 +282,7 @@ def _scripted_report(prompt: str) -> str:
             if needle in raw and not any(e["raw"] == raw for e in entries):
                 entries.append({
                     "time": _time_of(raw),
-                    "host": "db-01" if ("db-01" in raw or "10.0.2.20" in raw) else "web-01",
+                    "host": _host_of(source, raw),
                     "event": event,
                     "mitre_id": mitre,
                     "source": source,
@@ -297,6 +327,17 @@ def _scripted_report(prompt: str) -> str:
             "Treat all database contents as disclosed and start breach-notification review.",
         ],
     }, indent=2)
+
+
+def _host_of(source: str, raw: str) -> str:
+    """The host the event happened ON -- not every host mentioned in the line."""
+    if source == "web_access.log":
+        return "web-01"
+    m = re.search(r"^\w{3}\s+\d{1,2} \d{2}:\d{2}:\d{2} (\S+) ", raw)
+    if m:
+        return m.group(1)
+    m = re.search(r"HOST=(\S+)", raw)
+    return m.group(1) if m else "web-01"
 
 
 def _time_of(raw: str) -> str:

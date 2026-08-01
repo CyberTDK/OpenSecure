@@ -103,6 +103,11 @@ WEB = [
 AUTH = [
     a("00:00:01", "web-01", "CRON[1841]: pam_unix(cron:session): session opened for user root by (uid=0)"),
     a("00:00:01", "web-01", "CRON[1841]: pam_unix(cron:session): session closed for user root"),
+    # svc_deploy legitimately runs releases on web-01 -- which is why its SSH
+    # private key is sitting on the box for the web shell to read later.
+    a("00:41:12", "web-01", "CRON[2210]: pam_unix(cron:session): session opened for user svc_deploy by (uid=0)"),
+    a("00:41:14", "web-01", "sudo:  svc_deploy : TTY=none ; PWD=/opt/app ; USER=root ; COMMAND=/usr/local/bin/deploy.sh --release 2026.07.31"),
+    a("00:43:02", "web-01", "CRON[2210]: pam_unix(cron:session): session closed for user svc_deploy"),
     a("01:00:02", "db-01", "CRON[9042]: pam_unix(cron:session): session opened for user svc_backup by (uid=0)"),
     a("01:00:03", "db-01", "sudo:  svc_backup : TTY=none ; PWD=/ ; USER=root ; COMMAND=/usr/local/bin/nightly-backup.sh"),
     a("01:14:38", "db-01", "CRON[9042]: pam_unix(cron:session): session closed for user svc_backup"),

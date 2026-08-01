@@ -1,1 +1,191 @@
-# OpenSecure
+# Post-Alert IR Copilot
+
+An incident-response copilot that takes over **after** the detection engine fires.
+It filters alert noise, then runs an autonomous investigation agent that pivots
+across log sources to reconstruct what happened — and presents the result as a
+cited timeline where every AI claim is one click from its raw evidence.
+
+The thesis: an analyst manually pivots across many tools to investigate one alert.
+This collapses that into one autonomous investigation. And because we assume the
+analyst does not trust the AI, **every conclusion is verifiable in one click**.
+
+Scope is deliberately narrow: web-facing server compromise.
+
+## Quickstart
+
+No dependencies. Python 3.10+, standard library only.
+
+```bash
+python3 gen_data.py && python3 run_demo.py && python3 server.py
+```
+
+Then open <http://localhost:8800>.
+
+`gen_data.py` writes the log corpus, `run_demo.py` runs the whole pipeline once and
+freezes it to `cache/demo.json`, and `server.py` serves the dashboard.
+
+Before presenting, run the smoke test:
+
+```bash
+python3 selftest.py
+```
+
+It checks the things that would actually ruin a demo: line numbers point at real
+text, the loop terminates, the hallucination filter drops fabrications, MITRE IDs
+validate, and the cached run still matches the log files on disk.
+
+## How it works
+
+**Part A — the agent loop** (`agent.py`, `model.py`, `tools.py`)
+
+The model is a stateless text function: string in, string out. It cannot run code.
+It emits JSON naming a tool; our Python runs the tool and feeds the result into the
+next prompt. The "agent" is a `for` loop doing that, capped at 10 steps.
+
+Tools are plain Python over the log files — no LLM inside them:
+
+| tool | source |
+|---|---|
+| `query_web_logs(src_ip, start, end, contains)` | nginx access log |
+| `query_auth_logs(host, user, start, end)` | Linux auth.log, both hosts |
+| `query_firewall(host, ip, start, end)` | perimeter firewall flows |
+| `finish(verdict)` | ends the investigation |
+
+Every row returned carries `{"raw", "source", "line"}`. The line number is
+mandatory — it is what makes a claim checkable later.
+
+**Part B — the noise filter** (`noise_filter.py`)
+
+One model call sorts the queue into `investigate` and `likely_noise`. Nothing is
+ever deleted: demoted alerts stay on screen, collapsed, each with a one-line
+reason, and any of them can be promoted back with one click. An alert that gets
+demoted silently is an alert nobody ever looks at again — that is how a filter
+becomes the incident. Unclassified alerts fail *open*, into `investigate`.
+
+**Part C — timeline and narrative** (`report.py`)
+
+One call over the finished investigation produces the ordered timeline, the
+kill-chain summary, the agent's reasoning, and recommended actions. Two rails run
+before an analyst sees any of it:
+
+- **Hallucination filter.** Every entry claims a raw log line at a file and line
+  number. We open the file and check. Text that isn't in the corpus is dropped and
+  reported in the UI, not displayed as fact. Text that exists at a *different* line
+  has its citation corrected. What the UI renders is always the bytes on disk, never
+  the model's copy of them. Prove it: `python3 report.py ALRT-1041 --inject-hallucination`
+  adds a plausible fabricated entry and you can watch the filter delete it.
+- **MITRE validation.** Technique IDs are looked up in a fixed dictionary of the six
+  techniques relevant to web compromise. Models invent convincing-looking IDs, so
+  anything not in the dictionary is dropped rather than shown.
+
+**Part D — the dashboard** (`server.py`, `web/index.html`)
+
+Alert queue, live agent pivots, timeline with MITRE tags, and the citation drawer.
+`http.server` and one HTML file — nothing to install, nothing to build.
+
+## The scenario
+
+One clean intrusion planted across three logs, buried in ordinary traffic:
+
+```
+203.0.113.66 probes web-01
+  → POSTs a web shell to /portal/upload.php            02:17:33  T1190
+  → runs commands via /uploads/status.php              02:17:58  T1505.003
+  → reads /etc/shadow and svc_deploy's SSH key         02:19:20  T1003
+  → fails to escalate to root on web-01                02:22:41
+  → SSHes to db-01 with the stolen key                 02:24:51  T1021
+  → mysqldump --all-databases as root                  02:25:30  T1059
+  → 2.75 GiB out to 203.0.113.66:443                   02:31:07  T1041
+```
+
+Two cross-log correlations make the chain discoverable: the exfil destination is
+the same IP that served the payload, and `svc_deploy` appears on both hosts (it
+legitimately runs releases on web-01, which is why its key was there to steal).
+
+Alert `ALRT-1041` enters from the web-01 end and `ALRT-1042` from the exfil end;
+the agent reaches the same conclusion from either direction.
+
+## Three-minute demo script
+
+1. **The queue.** 12 alerts in, 2 flagged for investigation, 10 demoted with reasons.
+   Expand "Likely noise" — nothing was deleted, and one click promotes any of them back.
+2. **Click ALRT-1041 → Investigate.** The agent's pivots appear with its reasoning at
+   each step: web log → auth log on web-01 → follow `svc_deploy` across hosts →
+   firewall on db-01 → confirm the egress IP matches the entry IP → finish.
+3. **The timeline.** Ten events, MITRE-tagged, initial access through exfiltration,
+   plus the plain-English narrative. Point at the filter bar: *N of N claims verified
+   against the raw log files.*
+4. **Click any row.** The raw log line, highlighted in its surrounding context, with
+   file and line number, re-read from disk at that moment. This is the point: you
+   never have to take the AI's word for anything.
+5. **Recommended actions** — and say it out loud: the tool recommends, a human acts.
+   Nothing is executed, no host isolated, no key revoked.
+
+Use **Replay cached run** for the staged version if the model endpoint is slow or
+the venue wifi dies. It reveals the same investigation step by step and labels
+itself as replayed.
+
+## Swapping in the real model
+
+The model URL is one config var. `config.py` reads it from the environment:
+
+```bash
+export OPENSECURE_MODEL_URL=https://<you>--opensecure-vllm-serve.modal.run/v1
+```
+
+```bash
+export OPENSECURE_MODEL_URL=http://localhost:8000/v1
+```
+
+`modal_app.py` serves `fdtn-ai/Foundation-Sec-8B-Instruct` on Modal via vLLM, with
+weights loaded into a Modal Volume at deploy time rather than per request:
+
+```bash
+modal run modal_app.py::download && modal deploy modal_app.py
+```
+
+**Unset, the project runs a scripted offline model.** It returns hand-written but
+structurally identical JSON, so the loop, the filters, the cache and the UI all work
+with no GPU attached. It is labelled "scripted (offline)" in the header badge and in
+every persisted run — a scripted run is never presented as a model run. `modal_app.py`
+itself has not been executed here (no Modal account or GPU in this environment);
+expect to re-pin the vLLM version when you deploy.
+
+Note that with the scripted model a live investigation completes instantly, which
+undersells the autonomy. Against a real endpoint each step takes a few seconds and
+the pivots are visible as they happen; offline, use **Replay cached run** to show
+that pacing.
+
+## Safety and responsible AI
+
+- **No auto-remediation.** The tool recommends; the human acts. Nothing is executed.
+- **Nothing is deleted by the noise filter**, and unclassifiable alerts fail into the
+  queue rather than into silence.
+- **No unverified claim reaches the analyst.** Timeline text is re-read from disk;
+  fabrications are dropped and the drop is shown, not hidden.
+- **MITRE IDs come from a fixed dictionary**, never from free generation.
+- **Hard step cap** on the loop, `try/except` around every tool call, and raw model
+  output logged before every parse.
+
+## Non-goals
+
+No detection engine (assumed upstream). No Windows, AD, cloud, or email sources.
+No auto-remediation. No auth, no multi-user. No agent framework — a hand-written
+loop was faster to build and easier to debug than LangChain.
+
+## Files
+
+```
+config.py        every knob, including the swappable model URL
+gen_data.py      generates the log corpus and alert queue
+tools.py         log-query tools + citation context reader
+model.py         OpenAI-compatible client, JSON extraction, scripted fallback
+agent.py         the investigation loop
+noise_filter.py  Part B
+report.py        timeline, narrative, hallucination filter, MITRE validation
+run_demo.py      runs everything once and caches it
+selftest.py      pre-demo smoke test
+server.py        stdlib HTTP API + static serving
+web/index.html   the dashboard
+modal_app.py     vLLM on Modal
+```
