@@ -19,7 +19,10 @@ MODEL_NAME = "fdtn-ai/Foundation-Sec-8B-Instruct"
 CACHE_DIR = "/weights"
 GPU = "L40S"                  # 48 GB: 8B at bf16 leaves plenty for KV cache
 VLLM_VERSION = "0.26.0"
-CUDA_TAG = "12.8.1-devel-ubuntu22.04"   # "devel" ships nvcc; "runtime" does not
+CUDA_TAG = "13.0.2-devel-ubuntu22.04"   # "devel" ships nvcc; "runtime" does not.
+# Must track the CUDA that torch pulls: vllm 0.26 installs torch 2.11, which is
+# built against CUDA 13 (nvidia-cudnn-cu13, nvrtc 13.0.x). A 12.x base gives you
+# an nvcc that disagrees with torch's headers when flashinfer JIT-compiles.
 
 weights = modal.Volume.from_name("opensecure-weights", create_if_missing=True)
 

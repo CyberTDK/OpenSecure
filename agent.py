@@ -57,8 +57,22 @@ def build_prompt(alert: dict, history: list) -> str:
             parts.append(f"  result: {step['result_summary']}")
             parts.append("")
         remaining = config.MAX_STEPS - len(history)
-        parts.append(f"Make your next tool call. {remaining} step(s) remain; "
-                     "call finish before you run out.")
+        if remaining <= 1:
+            # Open models will happily keep pivoting until the cap and never
+            # call finish, which loses the verdict entirely. Make the last step
+            # mandatory rather than suggested.
+            parts.append(
+                "THIS IS YOUR FINAL STEP. You may not call any query tool now. "
+                'Reply with the finish tool and a complete verdict:\n'
+                '{"tool": "finish", "args": {"verdict": "<what happened, in full>"}, '
+                '"reasoning": "<how you got there>"}')
+        elif remaining <= 3:
+            parts.append(f"Make your next tool call. Only {remaining} steps remain. "
+                         "If you can already explain initial access, what the attacker did, "
+                         "and whether data left, call finish now instead of pivoting again.")
+        else:
+            parts.append(f"Make your next tool call. {remaining} step(s) remain; "
+                         "call finish before you run out.")
     return "\n".join(parts)
 
 

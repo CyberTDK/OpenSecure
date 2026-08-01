@@ -225,6 +225,45 @@ weights loaded into a Modal Volume at deploy time rather than per request:
 modal run modal_app.py::download && modal deploy modal_app.py
 ```
 
+### Verified working configuration
+
+Deployed and driven end to end on 2026-08-01 (Modal workspace `algoroad`, L40S):
+
+| | |
+|---|---|
+| Base image | `nvidia/cuda:13.0.2-devel-ubuntu22.04` |
+| vLLM | `0.26.0` (pulls torch 2.11 / CUDA 13) |
+| Cold start | ~4 min: image pull, 16 GB load, `init engine … took 110.73 s` |
+| Warm latency | 1.5–3 s per agent step |
+
+Two things that will bite if you change them. The base **must** be a CUDA
+`devel` image — vLLM's flashinfer sampler JIT-compiles a kernel at engine
+startup and needs `nvcc`; on `debian_slim` it dies *after* loading the weights,
+so it looks like a startup timeout. And the CUDA major version must match what
+torch pulls — vLLM 0.26 installs torch 2.11 built against CUDA 13, so a 12.x
+base gives you an `nvcc` that disagrees with torch's headers.
+
+### What the live model actually does
+
+Honest notes from the first real run, against `FW-0014` on the Northwind data:
+
+- **It does not volunteer `finish`.** The first run pivoted for all 10 steps and
+  hit the cap with no verdict. `build_prompt` now makes the final step mandatory
+  ("you may not call any query tool now"), after which it closed properly.
+- **It wraps JSON in code fences and adds an "as an AI…" postamble.** The
+  extractor strips both; no parse failures across a full run.
+- **It repeats queries.** The duplicate-query nudge fired once and moved it on.
+- **The hallucination filter earns its place: 8 of 10 entries verified, 2
+  dropped.** One invented a MITRE ID outside the validated set. The other
+  labelled an entry "Privilege escalation attempt" — correct for
+  `guardduty.log:4` — but pasted a *different* finding's text as the evidence.
+  Claim and evidence disagreed, so it never reached the analyst.
+
+That last point is the demo. The scripted model scores 28/28 because it copies
+text programmatically and cannot hallucinate; the real model scores 8/10, and
+the two it got wrong are exactly the kind of error an analyst would otherwise
+have to catch by hand.
+
 **Unset, the project runs a scripted offline model.** It returns hand-written but
 structurally identical JSON, so the loop, the filters, the cache and the UI all work
 with no GPU attached. It is labelled "scripted (offline)" in the header badge and in
