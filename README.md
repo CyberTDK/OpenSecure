@@ -34,6 +34,26 @@ It checks the things that would actually ruin a demo: line numbers point at real
 text, the loop terminates, the hallucination filter drops fabrications, MITRE IDs
 validate, and the cached run still matches the log files on disk.
 
+## What "live" means here
+
+The dashboard reads its data from disk on every request, so the demo is not a
+frozen snapshot:
+
+- **Logs.** `data/*.log` are re-read whenever their mtime or size changes. Append
+  a line to a log file and the next tool query or citation click sees it, with no
+  restart. Unchanged files are served from memory, so this costs nothing.
+- **Alerts.** `data/alerts.json` is re-read on every `/api/state` call, and the
+  dashboard polls it every 4 seconds. Drop a new alert into the file and it
+  appears in the queue on its own, in the investigate bucket, marked as new since
+  the last triage pass. Run the noise filter over it with
+  `curl -X POST localhost:8800/api/triage`.
+- **Triage verdicts and promotions** are held in memory and re-seeded from
+  `cache/demo.json` on restart — so a restart always gives you a clean queue for
+  the next run-through.
+
+What is *not* live: the model (see below), and `cache/demo.json`, which is a
+deliberately frozen fallback you regenerate with `run_demo.py`.
+
 ## How it works
 
 **Part A — the agent loop** (`agent.py`, `model.py`, `tools.py`)

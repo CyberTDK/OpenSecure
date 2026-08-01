@@ -202,6 +202,7 @@ async function api(path, opts) {
 
 /* ---------- alert queue ---------- */
 async function loadState() {
+  const prev = STATE && JSON.stringify(STATE.alerts);
   STATE = await api("/api/state");
   const mb = $("#modelBadge");
   mb.textContent = "model: " + STATE.provider;
@@ -209,8 +210,12 @@ async function loadState() {
   $("#cacheBadge").textContent = STATE.cached_runs.length
     ? `cache: ${STATE.cached_runs.length} run(s) ready`
     : "cache: none";
-  renderQueue();
+  if (prev !== JSON.stringify(STATE.alerts)) renderQueue();
 }
+
+// The queue is re-read from data/alerts.json on every request, so an alert that
+// lands while the dashboard is open shows up on its own.
+setInterval(() => loadState().catch(() => {}), 4000);
 
 function renderQueue() {
   const inv = STATE.alerts.filter(a => a.bucket === "investigate");
@@ -401,9 +406,9 @@ async function showCitation(i) {
       <div class="path">${esc(e.source)}:${esc(e.line)}
         ${e.mitre_id ? `&nbsp;&middot;&nbsp;${esc(e.mitre_id)} ${esc(e.mitre_name || "")}` : ""}</div>
     </div>
-    <div class="verifynote">&#10003; This line was re-read from
-      <code>data/${esc(e.source)}</code> just now. The highlighted text is the file's bytes,
-      not the model's recollection of them.</div>
+    <div class="verifynote">&#10003; Read from <code>data/${esc(e.source)}</code> when you
+      clicked, straight off disk. The highlighted text is what the file says right now,
+      not the model's recollection of it.</div>
     <pre class="ctx">${ctx.context.map(l =>
       `<span class="ln ${l.is_match ? "hit" : ""}"><span class="num">${l.line}</span>${esc(l.raw)}</span>`
     ).join("")}</pre>`;

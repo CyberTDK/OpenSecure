@@ -13,6 +13,7 @@ Endpoints:
 """
 import copy
 import json
+import sys
 import threading
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,22 +26,40 @@ from tools import read_context
 
 STATE_LOCK = threading.Lock()
 RUNS = {}          # alert_id -> latest snapshot of a run
-TRIAGE = []        # the alert queue, with buckets
+VERDICTS = {}      # alert_id -> {"bucket", "reason", "promoted"}
 CACHE = {}
+
+UNTRIAGED = {
+    "bucket": "investigate",
+    "reason": "New since the last triage pass. Unclassified alerts stay in the queue.",
+    "promoted": False,
+}
 
 
 def load_cache():
-    global CACHE, TRIAGE
+    """Seed the triage verdicts. The alert list itself is always read live."""
+    global CACHE, VERDICTS
     path = config.CACHE_DIR / "demo.json"
     if path.exists():
         CACHE = json.loads(path.read_text(encoding="utf-8"))
-        TRIAGE = copy.deepcopy(CACHE.get("triage", []))
+        VERDICTS = {a["id"]: {"bucket": a.get("bucket", "investigate"),
+                              "reason": a.get("reason", ""),
+                              "promoted": a.get("promoted", False)}
+                    for a in CACHE.get("triage", [])}
         print(f"loaded cached demo run ({len(CACHE.get('runs', {}))} investigations, "
               f"generated {CACHE.get('generated_at')})")
     else:
-        TRIAGE = [{**a, "bucket": "investigate", "reason": "Not yet triaged.",
-                   "promoted": False} for a in load_alerts()]
+        VERDICTS = {}
         print("no cache found -- queue starts untriaged (run: python3 run_demo.py)")
+
+
+def current_queue():
+    """Read data/alerts.json on every request and apply the verdicts we hold.
+
+    Alerts added to the file while the server runs appear immediately, in the
+    investigate bucket, rather than waiting for a rebuild of the demo cache.
+    """
+    return [{**a, **VERDICTS.get(a["id"], UNTRIAGED)} for a in load_alerts()]
 
 
 def snapshot(run):
@@ -141,7 +160,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/state":
                 with STATE_LOCK:
                     return self._json({
-                        "alerts": TRIAGE,
+                        "alerts": current_queue(),
                         "provider": "scripted (offline)" if config.is_scripted() else config.MODEL_NAME,
                         "model_url": config.MODEL_URL,
                         "live_model": not config.is_scripted(),
@@ -193,20 +212,23 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/promote":
                 aid = q.get("id", "")
                 with STATE_LOCK:
-                    for a in TRIAGE:
-                        if a["id"] == aid:
-                            a["bucket"] = "investigate"
-                            a["promoted"] = True
-                            a["reason"] = ("Promoted by the analyst. Original filter reason: "
-                                           + a.get("reason", ""))
+                    prev = VERDICTS.get(aid, UNTRIAGED)
+                    VERDICTS[aid] = {
+                        "bucket": "investigate",
+                        "promoted": True,
+                        "reason": ("Promoted by the analyst. Original filter reason: "
+                                   + prev.get("reason", "")),
+                    }
                 return self._json({"ok": True})
 
             if path == "/api/triage":
                 from noise_filter import load_and_triage
                 fresh = load_and_triage()
                 with STATE_LOCK:
-                    TRIAGE[:] = fresh
-                return self._json({"ok": True, "alerts": fresh})
+                    for a in fresh:
+                        VERDICTS[a["id"]] = {"bucket": a["bucket"], "reason": a["reason"],
+                                             "promoted": a.get("promoted", False)}
+                return self._json({"ok": True, "alerts": current_queue()})
 
             return self._json({"error": "not found"}, 404)
         except Exception as e:                                   # noqa: BLE001
@@ -215,6 +237,11 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    # Python block-buffers stdout when it is redirected to a file, which silently
+    # swallows the raw model output we log before every parse -- exactly what you
+    # need when a run misbehaves. Force line buffering so `server.py > log` works.
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
     load_cache()
     srv = ThreadingHTTPServer(("127.0.0.1", config.SERVER_PORT), Handler)
     print(f"\n  Post-Alert IR Copilot -> http://localhost:{config.SERVER_PORT}")

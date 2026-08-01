@@ -5,7 +5,6 @@ mandatory: it is what makes an AI claim checkable against the file on disk.
 """
 import re
 from datetime import datetime
-from functools import lru_cache
 
 from config import DEFAULT_DATE, LOG_FILES, MAX_TOOL_ROWS
 
@@ -25,13 +24,28 @@ class ToolError(Exception):
 # ---------------------------------------------------------------------------
 # file access
 # ---------------------------------------------------------------------------
-@lru_cache(maxsize=8)
+_LINE_CACHE = {}          # source -> (fingerprint, lines)
+
+
 def read_lines(source: str) -> tuple:
-    """1-indexed access to a log file, cached. Returns a tuple of lines."""
+    """1-indexed access to a log file. Returns a tuple of lines.
+
+    Cached against the file's mtime and size, so appended or rewritten logs are
+    picked up on the next query without re-reading unchanged files every time.
+    This is what lets the citation view show the file as it is *now* rather than
+    as it was when the process started.
+    """
     path = LOG_FILES.get(source)
     if path is None:
         raise ToolError(f"unknown log source {source!r}; known: {sorted(LOG_FILES)}")
-    return tuple(path.read_text(encoding="utf-8").splitlines())
+    st = path.stat()
+    fingerprint = (st.st_mtime_ns, st.st_size)
+    hit = _LINE_CACHE.get(source)
+    if hit and hit[0] == fingerprint:
+        return hit[1]
+    lines = tuple(path.read_text(encoding="utf-8").splitlines())
+    _LINE_CACHE[source] = (fingerprint, lines)
+    return lines
 
 
 def get_line(source: str, line: int) -> str | None:
