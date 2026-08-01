@@ -13,19 +13,38 @@ Scope is deliberately narrow: web-facing server compromise.
 
 ## Quickstart
 
-No dependencies, standard library only — but you need **Python 3.10+**.
+```bash
+./run.sh
+```
 
-> On macOS `/usr/bin/python3` is Apple's Python 3.8 and cannot run this code.
-> Use your conda or homebrew interpreter. Substitute it for `python3` below, or
-> put it first on your PATH:
-> ```bash
-> export PATH="$HOME/miniconda3/bin:$PATH"
-> ```
-> Running with an old interpreter now exits with that instruction rather than a
-> `TypeError` from inside `tools.py`.
+That is the whole thing: it uses `./.venv/bin/python`, points the app at the
+deployed model, wakes the endpoint, and serves <http://localhost:8800>.
 
 ```bash
-python3 gen_data.py && python3 run_demo.py && python3 server.py
+./run.sh default        # the original web-compromise dataset
+./run.sh northwind off  # force the offline scripted model
+```
+
+Use `run.sh` rather than launching `server.py` by hand. The two ways to get a
+confusing result are both environment mistakes: running under macOS system
+Python, and forgetting `OPENSECURE_MODEL_URL` — which leaves the dashboard
+silently on the scripted model.
+
+### First-time setup
+
+The app itself has **no dependencies** and is standard library only, but it
+needs **Python 3.10+** (macOS `/usr/bin/python3` is 3.8 and cannot parse this
+code — you get a clear error, not a `TypeError`). Only `modal` needs installing,
+and only if you are deploying the model.
+
+```bash
+python3 -m venv .venv && ./.venv/bin/python -m pip install modal
+```
+
+To regenerate the data and the cached fallback run:
+
+```bash
+./.venv/bin/python gen_data.py && ./.venv/bin/python run_demo.py
 ```
 
 Then open <http://localhost:8800>.
