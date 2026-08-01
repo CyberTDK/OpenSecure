@@ -1,0 +1,23 @@
+Jul 31 00:00:01 web-01 CRON[1841]: pam_unix(cron:session): session opened for user root by (uid=0)
+Jul 31 00:00:01 web-01 CRON[1841]: pam_unix(cron:session): session closed for user root
+Jul 31 01:00:02 db-01 CRON[9042]: pam_unix(cron:session): session opened for user svc_backup by (uid=0)
+Jul 31 01:00:03 db-01 sudo:  svc_backup : TTY=none ; PWD=/ ; USER=root ; COMMAND=/usr/local/bin/nightly-backup.sh
+Jul 31 01:14:38 db-01 CRON[9042]: pam_unix(cron:session): session closed for user svc_backup
+Jul 31 01:31:20 web-01 sshd[3120]: Accepted publickey for jdoe from 10.0.5.12 port 60122 ssh2: RSA SHA256:Kd3fLp9wQe2vJhRs8mTaXcYbNu5Zi1Ao
+Jul 31 01:31:20 web-01 sshd[3120]: pam_unix(sshd:session): session opened for user jdoe by (uid=0)
+Jul 31 01:44:09 web-01 sshd[3120]: pam_unix(sshd:session): session closed for user jdoe
+Jul 31 02:00:01 web-01 CRON[4102]: pam_unix(cron:session): session opened for user root by (uid=0)
+Jul 31 02:00:01 web-01 CRON[4102]: pam_unix(cron:session): session closed for user root
+Jul 31 02:22:10 web-01 sudo: pam_unix(sudo:auth): authentication failure; logname= uid=33 euid=0 tty= ruser= rhost=  user=www-data
+Jul 31 02:22:41 web-01 su: FAILED SU (to root) www-data on none
+Jul 31 02:24:51 db-01 sshd[20714]: Accepted publickey for svc_deploy from 10.0.1.10 port 43122 ssh2: RSA SHA256:7hTn2XqLw8ReVc4MdKp1Bz9YsAoJi3Uf
+Jul 31 02:24:51 db-01 sshd[20714]: pam_unix(sshd:session): session opened for user svc_deploy by (uid=0)
+Jul 31 02:25:30 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/usr/bin/mysqldump --all-databases --result-file=/tmp/.cache/db.sql
+Jul 31 02:27:12 db-01 sudo:  svc_deploy : TTY=pts/1 ; PWD=/tmp/.cache ; USER=root ; COMMAND=/bin/tar -czf /tmp/.cache/db.tgz /tmp/.cache/db.sql
+Jul 31 02:33:04 db-01 sshd[20714]: pam_unix(sshd:session): session closed for user svc_deploy
+Jul 31 03:00:01 web-01 CRON[5233]: pam_unix(cron:session): session opened for user root by (uid=0)
+Jul 31 03:00:01 web-01 CRON[5233]: pam_unix(cron:session): session closed for user root
+Jul 31 03:12:55 db-01 sshd[21980]: Failed password for invalid user oracle from 198.51.100.24 port 51234 ssh2
+Jul 31 03:12:58 db-01 sshd[21982]: Failed password for invalid user postgres from 198.51.100.24 port 51240 ssh2
+Jul 31 04:00:01 web-01 CRON[6011]: pam_unix(cron:session): session opened for user root by (uid=0)
+Jul 31 04:00:01 web-01 CRON[6011]: pam_unix(cron:session): session closed for user root

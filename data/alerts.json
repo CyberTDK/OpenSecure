@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ALRT-1041",
+    "time": "2026-07-31T02:17:58Z",
+    "severity": "high",
+    "title": "Possible web shell interaction on web-01",
+    "host": "web-01",
+    "src_ip": "203.0.113.66",
+    "rule": "WEB-SHELL-CMD-PARAM",
+    "detail": "Requests to /uploads/status.php carrying a cmd= parameter from 203.0.113.66, moments after a POST to /portal/upload.php returned 200."
+  },
+  {
+    "id": "ALRT-1042",
+    "time": "2026-07-31T02:31:07Z",
+    "severity": "high",
+    "title": "Large outbound transfer from db-01 to external host",
+    "host": "db-01",
+    "src_ip": "10.0.2.20",
+    "rule": "EGRESS-VOLUME-ANOMALY",
+    "detail": "2.75 GiB egress from db-01 to 203.0.113.66:443, ~90x the host's nightly baseline."
+  },
+  {
+    "id": "ALRT-1031",
+    "time": "2026-07-31T01:22:05Z",
+    "severity": "low",
+    "title": "Web vulnerability scanner probing web-01",
+    "host": "web-01",
+    "src_ip": "198.51.100.24",
+    "rule": "SCANNER-SIGNATURE-ZGRAB",
+    "detail": "Sequential 404s for /phpmyadmin/, /admin.php from a known internet-wide scanner ASN."
+  },
+  {
+    "id": "ALRT-1032",
+    "time": "2026-07-31T01:00:02Z",
+    "severity": "low",
+    "title": "Privileged cron execution on db-01",
+    "host": "db-01",
+    "src_ip": "10.0.2.20",
+    "rule": "SUDO-ROOT-COMMAND",
+    "detail": "svc_backup ran /usr/local/bin/nightly-backup.sh as root, same as every night at 01:00."
+  },
+  {
+    "id": "ALRT-1033",
+    "time": "2026-07-31T01:00:04Z",
+    "severity": "low",
+    "title": "Bulk NFS transfer from db-01",
+    "host": "db-01",
+    "src_ip": "10.0.2.20",
+    "rule": "EGRESS-VOLUME-ANOMALY",
+    "detail": "8.4 MB to backup target 10.0.9.5:2049 during the nightly backup window."
+  },
+  {
+    "id": "ALRT-1034",
+    "time": "2026-07-31T01:31:20Z",
+    "severity": "medium",
+    "title": "Interactive SSH login to web-01",
+    "host": "web-01",
+    "src_ip": "10.0.5.12",
+    "rule": "SSH-INTERACTIVE-LOGIN",
+    "detail": "jdoe authenticated by public key from the admin jump host 10.0.5.12."
+  },
+  {
+    "id": "ALRT-1035",
+    "time": "2026-07-31T00:51:27Z",
+    "severity": "low",
+    "title": "Automated crawler traffic on web-01",
+    "host": "web-01",
+    "src_ip": "66.249.66.1",
+    "rule": "BOT-USER-AGENT",
+    "detail": "Googlebot fetched /robots.txt and /sitemap.xml."
+  },
+  {
+    "id": "ALRT-1036",
+    "time": "2026-07-31T02:02:44Z",
+    "severity": "low",
+    "title": "Blocked inbound RDP attempt",
+    "host": "web-01",
+    "src_ip": "45.83.64.19",
+    "rule": "FW-DENY-INBOUND",
+    "detail": "Perimeter firewall dropped a single TCP/3389 connection attempt."
+  },
+  {
+    "id": "ALRT-1037",
+    "time": "2026-07-31T03:12:55Z",
+    "severity": "medium",
+    "title": "SSH password failures on db-01",
+    "host": "db-01",
+    "src_ip": "198.51.100.24",
+    "rule": "SSH-BRUTE-FORCE",
+    "detail": "Two failed logins for invalid users oracle and postgres; password auth is disabled on this host."
+  },
+  {
+    "id": "ALRT-1038",
+    "time": "2026-07-31T02:00:01Z",
+    "severity": "low",
+    "title": "Root cron session on web-01",
+    "host": "web-01",
+    "src_ip": "10.0.1.10",
+    "rule": "ROOT-SESSION-OPENED",
+    "detail": "Hourly root cron session, matches the schedule seen every hour in the log."
+  },
+  {
+    "id": "ALRT-1039",
+    "time": "2026-07-31T00:19:02Z",
+    "severity": "low",
+    "title": "Portal login burst from single client",
+    "host": "web-01",
+    "src_ip": "192.0.2.15",
+    "rule": "AUTH-RATE",
+    "detail": "One 302 login redirect from a known corporate VPN egress address."
+  },
+  {
+    "id": "ALRT-1040",
+    "time": "2026-07-31T03:00:04Z",
+    "severity": "low",
+    "title": "Scheduled config sync from web-01",
+    "host": "web-01",
+    "src_ip": "10.0.1.10",
+    "rule": "EGRESS-VOLUME-ANOMALY",
+    "detail": "1.2 MB to internal artifact store 10.0.9.5:2049 at the top of the hour."
+  }
+]
