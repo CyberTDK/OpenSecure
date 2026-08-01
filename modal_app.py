@@ -19,6 +19,7 @@ MODEL_NAME = "fdtn-ai/Foundation-Sec-8B-Instruct"
 CACHE_DIR = "/weights"
 GPU = "L40S"                  # 48 GB: 8B at bf16 leaves plenty for KV cache
 VLLM_VERSION = "0.26.0"
+CUDA_TAG = "12.8.1-devel-ubuntu22.04"   # "devel" ships nvcc; "runtime" does not
 
 weights = modal.Volume.from_name("opensecure-weights", create_if_missing=True)
 
@@ -30,11 +31,21 @@ download_image = (
 )
 
 # Heavy image: only built when you actually deploy the server.
+#
+# This MUST be a CUDA "devel" base, not debian_slim. vLLM's flashinfer sampler
+# JIT-compiles a CUDA kernel during engine startup and needs nvcc on the box;
+# on debian_slim it dies with "Could not find nvcc and default
+# cuda_home='/usr/local/cuda' doesn't exist" after the weights have already
+# loaded, so the failure looks like a timeout rather than a missing toolchain.
 vllm_image = (
-    modal.Image.debian_slim(python_version="3.12")
+    modal.Image.from_registry(
+        f"nvidia/cuda:{CUDA_TAG}", add_python="3.12"
+    )
+    .entrypoint([])
+    .apt_install("git")
     .pip_install(f"vllm=={VLLM_VERSION}", "huggingface_hub")
     .env({"HF_XET_HIGH_PERFORMANCE": "1", "HF_HOME": CACHE_DIR,
-          "VLLM_USE_V1": "1"})
+          "VLLM_USE_V1": "1", "CUDA_HOME": "/usr/local/cuda"})
 )
 
 app = modal.App("opensecure-vllm")
