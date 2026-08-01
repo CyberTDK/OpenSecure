@@ -1,0 +1,1853 @@
+{
+  "generated_at": "2026-08-01T14:27:27+00:00",
+  "provider": "scripted",
+  "model_url": "scripted",
+  "triage": [
+    {
+      "id": "BG-GD-01",
+      "time": "2026-07-31T00:41:12Z",
+      "severity": "low",
+      "title": "Unprotected port probed on EC2 instance",
+      "host": "i-0a37fd91c4b8e2705",
+      "src_ip": "162.142.125.14",
+      "rule": "Recon:EC2/PortProbeUnprotectedPort",
+      "detector": "AWS GuardDuty",
+      "detail": "Known internet-wide scanning service probing an exposed port.",
+      "bucket": "likely_noise",
+      "reason": "Known internet-wide scanning service probing an exposed port; no follow-on activity from that address anywhere in the estate.",
+      "promoted": false
+    },
+    {
+      "id": "BG-FW-01",
+      "time": "2026-07-31T01:00:00Z",
+      "severity": "low",
+      "title": "Scheduled backup egress volume",
+      "host": "webapp-prod-02",
+      "src_ip": "10.42.7.19",
+      "rule": "NGFW-TRAFFIC",
+      "detector": "Palo Alto NGFW",
+      "detail": "41 MB to the internal backup target 10.42.9.5 at the usual 01:00 slot.",
+      "bucket": "likely_noise",
+      "reason": "Scheduled 01:00 backup to the internal target 10.42.9.5, matching the documented nightly volume.",
+      "promoted": false
+    },
+    {
+      "id": "BG-WEB-06",
+      "time": "2026-07-31T01:11:07.318Z",
+      "severity": "low",
+      "title": "Report download from admin portal",
+      "host": "webapp-prod-02",
+      "src_ip": "82.14.221.6",
+      "rule": "PORTAL-ANOMALY",
+      "detector": "Northwind Admin Portal",
+      "detail": "a.patel downloaded /reports/weekly (182 KB) during working hours.",
+      "bucket": "likely_noise",
+      "reason": "Routine report download by a.patel during working hours, three orders of magnitude below the bulk exports in this queue.",
+      "promoted": false
+    },
+    {
+      "id": "BG-FW-02",
+      "time": "2026-07-31T01:47:19Z",
+      "severity": "medium",
+      "title": "Blocked inbound SSH from external host",
+      "host": "webapp-prod-02",
+      "src_ip": "198.51.100.77",
+      "rule": "NGFW-TRAFFIC",
+      "detector": "Palo Alto NGFW",
+      "detail": "Single TCP/22 attempt denied by Block-Inbound-Mgmt; no follow-up.",
+      "bucket": "likely_noise",
+      "reason": "Single inbound SSH attempt already dropped by Block-Inbound-Mgmt, from an address unrelated to any other alert.",
+      "promoted": false
+    },
+    {
+      "id": "BG-OKTA-03",
+      "time": "2026-07-31T02:05:44.118Z",
+      "severity": "low",
+      "title": "Failed Okta login",
+      "host": "northwind-corp.okta.com",
+      "src_ip": "82.14.221.9",
+      "rule": "user.session.start",
+      "detector": "Okta",
+      "detail": "One INVALID_CREDENTIALS failure for r.chen from the Manchester office, followed by a successful login 15 seconds later.",
+      "bucket": "likely_noise",
+      "reason": "One mistyped password from the Manchester office followed by a clean login 15 seconds later, from the user's usual location.",
+      "promoted": false
+    },
+    {
+      "id": "OKTA-0005",
+      "time": "2026-07-31T02:15:20.019Z",
+      "severity": "high",
+      "title": "Deactivate MFA factor for user",
+      "host": "northwind-corp.okta.com",
+      "src_ip": "45.133.192.87",
+      "rule": "system.mfa.factor.deactivate",
+      "detector": "Okta",
+      "detail": "Self-service factor removal from a session originating outside all trusted network zones (actor j.morris@northwind-corp.com)",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "OKTA-0006",
+      "time": "2026-07-31T02:15:38.455Z",
+      "severity": "high",
+      "title": "Reset all factors for user",
+      "host": "northwind-corp.okta.com",
+      "src_ip": "45.133.192.87",
+      "rule": "user.mfa.factor.reset_all",
+      "detector": "Okta",
+      "detail": "Reset all factors for user (actor j.morris@northwind-corp.com)",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "OKTA-0008",
+      "time": "2026-07-31T02:16:55.128Z",
+      "severity": "high",
+      "title": "User single sign on to app",
+      "host": "northwind-corp.okta.com",
+      "src_ip": "45.133.192.87",
+      "rule": "user.authentication.sso",
+      "detector": "Okta",
+      "detail": "User single sign on to app (actor j.morris@northwind-corp.com)",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "OKTA-0009",
+      "time": "2026-07-31T02:17:20.902Z",
+      "severity": "high",
+      "title": "Add user to group membership",
+      "host": "northwind-corp.okta.com",
+      "src_ip": "45.133.192.87",
+      "rule": "group.user_membership.add",
+      "detector": "Okta",
+      "detail": "Group is mapped to an elevated SAML role attribute for the AWS Account Federation app (actor j.morris@northwind-corp.com)",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0001",
+      "time": "2026-07-31T02:17:44Z",
+      "severity": "high",
+      "title": "API GetCallerIdentity was invoked from an IP address on a custom threat list",
+      "host": "NorthwindOktaSSO-Engineering",
+      "src_ip": "45.133.192.87",
+      "rule": "UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom",
+      "detail": "APIs commonly used to discover the AWS account and identity associated with credentials were invoked by NorthwindOktaSSO-Engineering from an IP address included in the custom threat list Northwind-TI-HighRisk-Egress.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0002",
+      "time": "2026-07-31T02:17:58Z",
+      "severity": "medium",
+      "title": "An API commonly used to discover resources was invoked in an anomalous way",
+      "host": "NorthwindOktaSSO-Engineering",
+      "src_ip": "45.133.192.87",
+      "rule": "Discovery:IAMUser/AnomalousBehavior",
+      "detail": "The assumed role NorthwindOktaSSO-Engineering invoked 14 IAM and Organizations discovery APIs in 40 seconds. This behaviour deviates from the established baseline for this principal.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0003",
+      "time": "2026-07-31T02:18:26Z",
+      "severity": "high",
+      "title": "An API commonly used to elevate permissions was invoked in an anomalous way",
+      "host": "NorthwindOktaSSO-Engineering",
+      "src_ip": "45.133.192.87",
+      "rule": "PrivilegeEscalation:IAMUser/AnomalousBehavior",
+      "detail": "AttachRolePolicy was invoked to attach the AWS managed policy AdministratorAccess to role NorthwindOktaSSO-Engineering.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0004",
+      "time": "2026-07-31T02:19:03Z",
+      "severity": "medium",
+      "title": "An API commonly used to maintain access was invoked in an anomalous way",
+      "host": "NorthwindOktaSSO-Engineering",
+      "src_ip": "45.133.192.87",
+      "rule": "Persistence:IAMUser/AnomalousBehavior",
+      "detail": "CreateAccessKey was invoked for IAM user svc-backup-agent, a principal that has had no key rotation activity in 411 days.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "FW-0006",
+      "time": "2026-07-31T02:19:36Z",
+      "severity": "low",
+      "title": "Suspicious DNS Query (Newly Registered Domain)",
+      "host": "webapp-prod-02",
+      "src_ip": "10.42.7.19",
+      "rule": "NGFW-THREAT",
+      "detector": "Palo Alto NGFW",
+      "detail": "Suspicious DNS Query (Newly Registered Domain) on session 884390 from 10.42.7.19 to 10.42.0.2:53, 92 bytes sent",
+      "bucket": "investigate",
+      "reason": "Shares source 10.42.7.19 with 2 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0005",
+      "time": "2026-07-31T02:19:51Z",
+      "severity": "low",
+      "title": "S3 Block Public Access was disabled at the bucket level",
+      "host": "aws:419277312840",
+      "src_ip": "45.133.192.87",
+      "rule": "Policy:S3/BucketBlockPublicAccessDisabled",
+      "detail": "Bucket-level Block Public Access settings were disabled for S3 bucket northwind-crm-exports-prod.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0006",
+      "time": "2026-07-31T02:20:30Z",
+      "severity": "medium",
+      "title": "An S3 API commonly used in discovery was invoked in an anomalous way",
+      "host": "aws:419277312840",
+      "src_ip": "45.133.192.87",
+      "rule": "Discovery:S3/AnomalousBehavior",
+      "detail": "ListObjectsV2 was invoked against 6 production buckets by a principal with no prior S3 listing history.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0007",
+      "time": "2026-07-31T02:22:38Z",
+      "severity": "high",
+      "title": "An S3 API was invoked in a manner consistent with data exfiltration",
+      "host": "aws:419277312840",
+      "src_ip": "45.133.192.87",
+      "rule": "Exfiltration:S3/AnomalousBehavior",
+      "detail": "GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "WEB-0005",
+      "time": "2026-07-31T02:23:47.106Z",
+      "severity": "critical",
+      "title": "Critical portal activity: GET /admin/exports/customer-records",
+      "host": "webapp-prod-02",
+      "src_ip": "45.133.192.87",
+      "rule": "PORTAL-ANOMALY",
+      "detector": "Northwind Admin Portal",
+      "detail": "GET /admin/exports/customer-records returned 200, 1,482,309,120 bytes, 4,183,902 records [EXPORT_SIZE_EXCEEDS_P99, FIRST_BULK_EXPORT_FOR_USER, OFF_HOURS_ACCESS]",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0008",
+      "time": "2026-07-31T02:24:12Z",
+      "severity": "medium",
+      "title": "An API commonly used to tamper with data or processes was invoked in an anomalous way",
+      "host": "NorthwindOktaSSO-Engineering",
+      "src_ip": "45.133.192.87",
+      "rule": "Impact:IAMUser/AnomalousBehavior",
+      "detail": "StopLogging was invoked against CloudTrail trail northwind-org-audit-trail.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "WEB-0006",
+      "time": "2026-07-31T02:25:11.870Z",
+      "severity": "high",
+      "title": "High portal activity: POST /admin/api-keys",
+      "host": "webapp-prod-02",
+      "src_ip": "45.133.192.87",
+      "rule": "PORTAL-ANOMALY",
+      "detector": "Northwind Admin Portal",
+      "detail": "POST /admin/api-keys returned 201, 388 bytes",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0009",
+      "time": "2026-07-31T02:26:19Z",
+      "severity": "high",
+      "title": "An API commonly used to obtain credentials was invoked in an anomalous way",
+      "host": "NorthwindOktaSSO-Engineering",
+      "src_ip": "45.133.192.87",
+      "rule": "CredentialAccess:IAMUser/AnomalousBehavior",
+      "detail": "GetSecretValue was invoked against 11 secrets in Secrets Manager, including database and third-party API credentials.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "FW-0012",
+      "time": "2026-07-31T02:26:33Z",
+      "severity": "high",
+      "title": "Suspicious TLS SNI - Self-Signed Certificate to Known Bad ASN",
+      "host": "webapp-prod-02",
+      "src_ip": "10.42.7.19",
+      "rule": "NGFW-THREAT",
+      "detector": "Palo Alto NGFW",
+      "detail": "Suspicious TLS SNI - Self-Signed Certificate to Known Bad ASN on session 884759 from 10.42.7.19 to 45.133.192.87:8443, 2,048 bytes sent",
+      "bucket": "investigate",
+      "reason": "Shares source 10.42.7.19 with 2 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "WEB-0008",
+      "time": "2026-07-31T02:26:44.517Z",
+      "severity": "high",
+      "title": "High portal activity: GET /admin/exports/payroll",
+      "host": "webapp-prod-02",
+      "src_ip": "45.133.192.87",
+      "rule": "PORTAL-ANOMALY",
+      "detector": "Northwind Admin Portal",
+      "detail": "GET /admin/exports/payroll returned 200, 318,774,016 bytes, 8,841 records",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "GD-0010",
+      "time": "2026-07-31T02:28:07Z",
+      "severity": "high",
+      "title": "EC2 instance is communicating with a command and control server",
+      "host": "i-0a37fd91c4b8e2705",
+      "src_ip": "45.133.192.87",
+      "rule": "Backdoor:EC2/C&CActivity.B",
+      "detail": "EC2 instance i-0a37fd91c4b8e2705 is querying and connecting to a remote host associated with command and control infrastructure.",
+      "detector": "AWS GuardDuty",
+      "bucket": "investigate",
+      "reason": "Shares source 45.133.192.87 with 16 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    },
+    {
+      "id": "FW-0014",
+      "time": "2026-07-31T02:28:44Z",
+      "severity": "critical",
+      "title": "Data Egress Volume Threshold Exceeded",
+      "host": "webapp-prod-02",
+      "src_ip": "10.42.7.19",
+      "rule": "NGFW-THREAT",
+      "detector": "Palo Alto NGFW",
+      "detail": "Data Egress Volume Threshold Exceeded on session 884877 from 10.42.7.19 to 45.133.192.87:8443, 1,974,238,720 bytes sent",
+      "bucket": "investigate",
+      "reason": "Shares source 10.42.7.19 with 2 other alerts inside the 02:14-02:29 window across Okta, AWS, the portal and the firewall. Correlated, not isolated.",
+      "promoted": false
+    }
+  ],
+  "runs": {
+    "FW-0014": {
+      "alert": {
+        "id": "FW-0014",
+        "time": "2026-07-31T02:28:44Z",
+        "severity": "critical",
+        "title": "Data Egress Volume Threshold Exceeded",
+        "host": "webapp-prod-02",
+        "src_ip": "10.42.7.19",
+        "rule": "NGFW-THREAT",
+        "detector": "Palo Alto NGFW",
+        "detail": "Data Egress Volume Threshold Exceeded on session 884877 from 10.42.7.19 to 45.133.192.87:8443, 1,974,238,720 bytes sent"
+      },
+      "provider": "scripted",
+      "model_url": "scripted",
+      "started_at": "2026-08-01T14:27:27+00:00",
+      "finished_at": "2026-08-01T14:27:27+00:00",
+      "status": "done",
+      "steps": [
+        {
+          "n": 1,
+          "tool": "query_guardduty",
+          "args": {
+            "min_severity": 7
+          },
+          "reasoning": "Start with the cloud detections above severity 7 to see which principal is involved and what it did in AWS.",
+          "raw_model_output": "{\"tool\": \"query_guardduty\", \"args\": {\"min_severity\": 7}, \"reasoning\": \"Start with the cloud detections above severity 7 to see which principal is involved and what it did in AWS.\"}",
+          "result_summary": "5 matching lines.\nguardduty.log:2: 2026-07-31T02:17:44Z guardduty GD-0001 type=UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom severity=8.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetCallerIdentity service=sts.amazonaws.com ip=45.133.192.87 threat_list=Northwind-TI-HighRisk-Egress msg=\"APIs commonly used to discover the AWS account and identity associated with credentials were invoked by NorthwindOktaSSO-Engineering from an IP address included in the custom threat list Northwind-TI-HighRisk-Egress.\"\nguardduty.log:4: 2026-07-31T02:18:26Z guardduty GD-0003 type=PrivilegeEscalation:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=AttachRolePolicy service=iam.amazonaws.com affected=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering ip=45.133.192.87 msg=\"AttachRolePolicy was invoked to attach the AWS managed policy AdministratorAccess to role NorthwindOktaSSO-Engineering.\"\nguardduty.log:8: 2026-07-31T02:22:38Z guardduty GD-0007 type=Exfiltration:S3/AnomalousBehavior severity=8.5 label=HIGH confidence=9 count=2417 api=GetObject service=s3.amazonaws.com buckets=northwind-crm-exports-prod ip=45.133.192.87 baseline_multiplier=214 msg=\"GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.\"\nguardduty.log:10: 2026-07-31T02:26:19Z guardduty GD-0009 type=CredentialAccess:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=11 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetSecretValue service=secretsmanager.amazonaws.com ip=45.133.192.87 msg=\"GetSecretValue was invoked against 11 secrets in Secrets Manager, including database and third-party API credentials.\"\nguardduty.log:11: 2026-07-31T02:28:07Z guardduty GD-0010 type=Backdoor:EC2/C&CActivity.B severity=8.0 label=HIGH confidence=8 count=3 instance=i-0a37fd91c4b8e2705 private_ip=10.42.7.19 ip=45.133.192.87 remote_port=8443 direction=OUTBOUND msg=\"EC2 instance i-0a37fd91c4b8e2705 is querying and connecting to a remote host associated with command and control infrastructure.\"",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:17:44Z guardduty GD-0001 type=UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom severity=8.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetCallerIdentity service=sts.amazonaws.com ip=45.133.192.87 threat_list=Northwind-TI-HighRisk-Egress msg=\"APIs commonly used to discover the AWS account and identity associated with credentials were invoked by NorthwindOktaSSO-Engineering from an IP address included in the custom threat list Northwind-TI-HighRisk-Egress.\"",
+              "source": "guardduty.log",
+              "line": 2
+            },
+            {
+              "raw": "2026-07-31T02:18:26Z guardduty GD-0003 type=PrivilegeEscalation:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=AttachRolePolicy service=iam.amazonaws.com affected=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering ip=45.133.192.87 msg=\"AttachRolePolicy was invoked to attach the AWS managed policy AdministratorAccess to role NorthwindOktaSSO-Engineering.\"",
+              "source": "guardduty.log",
+              "line": 4
+            },
+            {
+              "raw": "2026-07-31T02:22:38Z guardduty GD-0007 type=Exfiltration:S3/AnomalousBehavior severity=8.5 label=HIGH confidence=9 count=2417 api=GetObject service=s3.amazonaws.com buckets=northwind-crm-exports-prod ip=45.133.192.87 baseline_multiplier=214 msg=\"GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.\"",
+              "source": "guardduty.log",
+              "line": 8
+            },
+            {
+              "raw": "2026-07-31T02:26:19Z guardduty GD-0009 type=CredentialAccess:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=11 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetSecretValue service=secretsmanager.amazonaws.com ip=45.133.192.87 msg=\"GetSecretValue was invoked against 11 secrets in Secrets Manager, including database and third-party API credentials.\"",
+              "source": "guardduty.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:28:07Z guardduty GD-0010 type=Backdoor:EC2/C&CActivity.B severity=8.0 label=HIGH confidence=8 count=3 instance=i-0a37fd91c4b8e2705 private_ip=10.42.7.19 ip=45.133.192.87 remote_port=8443 direction=OUTBOUND msg=\"EC2 instance i-0a37fd91c4b8e2705 is querying and connecting to a remote host associated with command and control infrastructure.\"",
+              "source": "guardduty.log",
+              "line": 11
+            }
+          ],
+          "matched": 5,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 2,
+          "tool": "query_okta",
+          "args": {
+            "user": "j.morris@northwind-corp.com"
+          },
+          "reasoning": "Every high finding names the same principal, jordan.morris. Go back to the identity provider to find out how that account was taken over in the first place.",
+          "raw_model_output": "{\"tool\": \"query_okta\", \"args\": {\"user\": \"j.morris@northwind-corp.com\"}, \"reasoning\": \"Every high finding names the same principal, jordan.morris. Go back to the identity provider to find out how that account was taken over in the first place.\"}",
+          "result_summary": "10 matching lines.\nokta.log:5: 2026-07-31T02:14:02.331Z okta OKTA-0001 event=user.session.start outcome=SUCCESS reason=PASSWORD_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk asn=AS204428 session=trs9Kp2QmYzTdW1xLvB0aQfCg risk=HIGH risk_reasons=NEW_DEVICE,NEW_GEO_LOCATION,ANOMALOUS_LOCATION_FOR_USER msg=\"User login to Okta\"\nokta.log:6: 2026-07-31T02:14:09.812Z okta OKTA-0002 event=user.authentication.verify_factor outcome=FAILURE reason=PUSH_NOT_ANSWERED severity=WARN user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=signed_nonce attempt=6 risk=HIGH risk_reasons=REPEATED_PUSH_PROMPTS msg=\"Authentication of user via MFA\"\nokta.log:7: 2026-07-31T02:14:41.204Z okta OKTA-0003 event=user.authentication.verify_factor outcome=SUCCESS reason=FACTOR_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=sms msg=\"Authentication of user via MFA\" note=\"Fallback factor used after 6 unanswered push prompts\"\nokta.log:8: 2026-07-31T02:14:44.667Z okta OKTA-0004 event=policy.evaluate_sign_on outcome=ALLOW reason=\"Sign-on policy evaluation resulted in ALLOW\" severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 zone=OFF_NETWORK zone_blocked=False risk=HIGH risk_reasons=POLICY_DID_NOT_ENFORCE_GEO_RESTRICTION msg=\"Evaluation of sign-on policy\"\nokta.log:9: 2026-07-31T02:15:20.019Z okta OKTA-0005 event=system.mfa.factor.deactivate outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"Factor:Okta Verify (Push)\" msg=\"Deactivate MFA factor for user\" note=\"Self-service factor removal from a session originating outside all trusted network zones\"\nokta.log:10: 2026-07-31T02:15:38.455Z okta OKTA-0006 event=user.mfa.factor.reset_all outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factors_removed=signed_nonce,sms,webauthn target=User:j.morris@northwind-corp.com msg=\"Reset all factors for user\"\nokta.log:11: 2026-07-31T02:16:01.740Z okta OKTA-0007 event=user.account.update_profile outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg changed=primaryPhone,secondEmail msg=\"Update user profile\"\nokta.log:12: 2026-07-31T02:16:55.128Z okta OKTA-0008 event=user.authentication.sso outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:AWS Account Federation; AppUser:Jordan Morris\" app=\"AWS Account Federation\" saml_role=NorthwindOktaSSO-Engineering msg=\"User single sign on to app\"\n... 2 further matching lines not shown.",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:14:02.331Z okta OKTA-0001 event=user.session.start outcome=SUCCESS reason=PASSWORD_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk asn=AS204428 session=trs9Kp2QmYzTdW1xLvB0aQfCg risk=HIGH risk_reasons=NEW_DEVICE,NEW_GEO_LOCATION,ANOMALOUS_LOCATION_FOR_USER msg=\"User login to Okta\"",
+              "source": "okta.log",
+              "line": 5
+            },
+            {
+              "raw": "2026-07-31T02:14:09.812Z okta OKTA-0002 event=user.authentication.verify_factor outcome=FAILURE reason=PUSH_NOT_ANSWERED severity=WARN user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=signed_nonce attempt=6 risk=HIGH risk_reasons=REPEATED_PUSH_PROMPTS msg=\"Authentication of user via MFA\"",
+              "source": "okta.log",
+              "line": 6
+            },
+            {
+              "raw": "2026-07-31T02:14:41.204Z okta OKTA-0003 event=user.authentication.verify_factor outcome=SUCCESS reason=FACTOR_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=sms msg=\"Authentication of user via MFA\" note=\"Fallback factor used after 6 unanswered push prompts\"",
+              "source": "okta.log",
+              "line": 7
+            },
+            {
+              "raw": "2026-07-31T02:14:44.667Z okta OKTA-0004 event=policy.evaluate_sign_on outcome=ALLOW reason=\"Sign-on policy evaluation resulted in ALLOW\" severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 zone=OFF_NETWORK zone_blocked=False risk=HIGH risk_reasons=POLICY_DID_NOT_ENFORCE_GEO_RESTRICTION msg=\"Evaluation of sign-on policy\"",
+              "source": "okta.log",
+              "line": 8
+            },
+            {
+              "raw": "2026-07-31T02:15:20.019Z okta OKTA-0005 event=system.mfa.factor.deactivate outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"Factor:Okta Verify (Push)\" msg=\"Deactivate MFA factor for user\" note=\"Self-service factor removal from a session originating outside all trusted network zones\"",
+              "source": "okta.log",
+              "line": 9
+            },
+            {
+              "raw": "2026-07-31T02:15:38.455Z okta OKTA-0006 event=user.mfa.factor.reset_all outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factors_removed=signed_nonce,sms,webauthn target=User:j.morris@northwind-corp.com msg=\"Reset all factors for user\"",
+              "source": "okta.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:16:01.740Z okta OKTA-0007 event=user.account.update_profile outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg changed=primaryPhone,secondEmail msg=\"Update user profile\"",
+              "source": "okta.log",
+              "line": 11
+            },
+            {
+              "raw": "2026-07-31T02:16:55.128Z okta OKTA-0008 event=user.authentication.sso outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:AWS Account Federation; AppUser:Jordan Morris\" app=\"AWS Account Federation\" saml_role=NorthwindOktaSSO-Engineering msg=\"User single sign on to app\"",
+              "source": "okta.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T02:17:20.902Z okta OKTA-0009 event=group.user_membership.add outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"UserGroup:AWS-Role-Admin; User:j.morris@northwind-corp.com\" msg=\"Add user to group membership\" note=\"Group is mapped to an elevated SAML role attribute for the AWS Account Federation app\"",
+              "source": "okta.log",
+              "line": 13
+            },
+            {
+              "raw": "2026-07-31T02:21:12.573Z okta OKTA-0010 event=user.authentication.sso outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:Northwind Admin Portal\" app=\"Northwind Admin Portal\" oidc_scopes=openid,profile,groups,portal.admin msg=\"User single sign on to app\"",
+              "source": "okta.log",
+              "line": 14
+            }
+          ],
+          "matched": 10,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 3,
+          "tool": "query_portal_logs",
+          "args": {
+            "user": "j.morris@northwind-corp.com"
+          },
+          "reasoning": "The same identity signed into the admin portal at 02:21. Check what it actually did inside the application, not just in the AWS control plane.",
+          "raw_model_output": "{\"tool\": \"query_portal_logs\", \"args\": {\"user\": \"j.morris@northwind-corp.com\"}, \"reasoning\": \"The same identity signed into the admin portal at 02:21. Check what it actually did inside the application, not just in the AWS control plane.\"}",
+          "result_summary": "9 matching lines.\nportal_access.log:6: 2026-07-31T02:21:14.402Z portal WEB-0001 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/auth/oidc/callback query=code=REDACTED&state=8fQ2rLxV7n status=302 bytes=512 duration_ms=187 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02 agent=\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"\nportal_access.log:7: 2026-07-31T02:21:16.955Z portal WEB-0002 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/dashboard status=200 bytes=48211 duration_ms=244 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02\nportal_access.log:8: 2026-07-31T02:21:49.318Z portal WEB-0003 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin status=403 bytes=1104 duration_ms=61 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=missing_scope:portal.admin.write host=webapp-prod-02\nportal_access.log:9: 2026-07-31T02:22:31.744Z portal WEB-0004 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/users query=page=1&per_page=500 status=200 bytes=962480 duration_ms=1893 records=500 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW authz_reason=token_refreshed_with_scope:portal.admin.write host=webapp-prod-02\nportal_access.log:10: 2026-07-31T02:23:47.106Z portal WEB-0005 severity=CRITICAL client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/customer-records query=format=csv&scope=all&include_pii=true status=200 bytes=1482309120 duration_ms=74318 records=4183902 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW classification=RESTRICTED export_job=exp_7f10c2ba9e flags=EXPORT_SIZE_EXCEEDS_P99,FIRST_BULK_EXPORT_FOR_USER,OFF_HOURS_ACCESS host=webapp-prod-02\nportal_access.log:11: 2026-07-31T02:25:11.870Z portal WEB-0006 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/api-keys status=201 bytes=388 duration_ms=132 session=sess_9d3Ka0Vx7TbQmR2p created=api_key:ak_3Bz9Qw1Ldn created_scopes=read:all,export:all host=webapp-prod-02\nportal_access.log:12: 2026-07-31T02:25:58.291Z portal WEB-0007 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=DELETE path=/admin/audit-log query=before=2026-07-31T03:00:00Z status=403 bytes=289 duration_ms=44 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=immutable_audit_log_policy host=webapp-prod-02\nportal_access.log:13: 2026-07-31T02:26:44.517Z portal WEB-0008 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/payroll query=format=json&year=2025,2026 status=200 bytes=318774016 duration_ms=21406 records=8841 session=sess_9d3Ka0Vx7TbQmR2p classification=RESTRICTED export_job=exp_c0a4e81d55 host=webapp-prod-02\n... 1 further matching lines not shown.",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:21:14.402Z portal WEB-0001 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/auth/oidc/callback query=code=REDACTED&state=8fQ2rLxV7n status=302 bytes=512 duration_ms=187 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02 agent=\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"",
+              "source": "portal_access.log",
+              "line": 6
+            },
+            {
+              "raw": "2026-07-31T02:21:16.955Z portal WEB-0002 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/dashboard status=200 bytes=48211 duration_ms=244 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 7
+            },
+            {
+              "raw": "2026-07-31T02:21:49.318Z portal WEB-0003 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin status=403 bytes=1104 duration_ms=61 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=missing_scope:portal.admin.write host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 8
+            },
+            {
+              "raw": "2026-07-31T02:22:31.744Z portal WEB-0004 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/users query=page=1&per_page=500 status=200 bytes=962480 duration_ms=1893 records=500 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW authz_reason=token_refreshed_with_scope:portal.admin.write host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 9
+            },
+            {
+              "raw": "2026-07-31T02:23:47.106Z portal WEB-0005 severity=CRITICAL client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/customer-records query=format=csv&scope=all&include_pii=true status=200 bytes=1482309120 duration_ms=74318 records=4183902 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW classification=RESTRICTED export_job=exp_7f10c2ba9e flags=EXPORT_SIZE_EXCEEDS_P99,FIRST_BULK_EXPORT_FOR_USER,OFF_HOURS_ACCESS host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:25:11.870Z portal WEB-0006 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/api-keys status=201 bytes=388 duration_ms=132 session=sess_9d3Ka0Vx7TbQmR2p created=api_key:ak_3Bz9Qw1Ldn created_scopes=read:all,export:all host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 11
+            },
+            {
+              "raw": "2026-07-31T02:25:58.291Z portal WEB-0007 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=DELETE path=/admin/audit-log query=before=2026-07-31T03:00:00Z status=403 bytes=289 duration_ms=44 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=immutable_audit_log_policy host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T02:26:44.517Z portal WEB-0008 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/payroll query=format=json&year=2025,2026 status=200 bytes=318774016 duration_ms=21406 records=8841 session=sess_9d3Ka0Vx7TbQmR2p classification=RESTRICTED export_job=exp_c0a4e81d55 host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 13
+            },
+            {
+              "raw": "2026-07-31T02:28:09.230Z portal WEB-0010 severity=MEDIUM client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/users/svc_reporting/roles status=200 bytes=341 duration_ms=118 session=sess_9d3Ka0Vx7TbQmR2p role_added=portal_superadmin target_principal=svc_reporting host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 15
+            }
+          ],
+          "matched": 9,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 4,
+          "tool": "query_ngfw",
+          "args": {
+            "ip": "45.133.192.87",
+            "min_bytes_sent": 100000000
+          },
+          "reasoning": "Two bulk exports were served. Confirm at the perimeter whether that volume actually left the network and where it went.",
+          "raw_model_output": "{\"tool\": \"query_ngfw\", \"args\": {\"ip\": \"45.133.192.87\", \"min_bytes_sent\": 100000000}, \"reasoning\": \"Two bulk exports were served. Confirm at the perimeter whether that volume actually left the network and where it went.\"}",
+          "result_summary": "4 matching lines.\nngfw.log:12: 2026-07-31T02:23:52Z ngfw FW-0009 log_type=TRAFFIC severity=MEDIUM action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47712 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=143654912 bytes_received=84220 packets=99841 duration_s=62 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT\nngfw.log:14: 2026-07-31T02:25:18Z ngfw FW-0011 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47798 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=431906816 bytes_received=118442 packets=300214 duration_s=138 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO\nngfw.log:16: 2026-07-31T02:27:40Z ngfw FW-0013 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47866 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=934281216 bytes_received=201338 packets=649172 duration_s=61 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO\nngfw.log:17: 2026-07-31T02:28:44Z ngfw FW-0014 log_type=THREAT severity=CRITICAL action=alert rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47903 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY dst_asn=AS204428 bytes_sent=1974238720 bytes_received=264112 packets=1371027 duration_s=43 threat=\"Data Egress Volume Threshold Exceeded\" egress_15min=3484081664 baseline_15min=41287680 baseline_multiplier=84.4 end_reason=threshold flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO,VOLUME_ANOMALY,DESTINATION_ON_THREAT_LIST",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:23:52Z ngfw FW-0009 log_type=TRAFFIC severity=MEDIUM action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47712 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=143654912 bytes_received=84220 packets=99841 duration_s=62 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT",
+              "source": "ngfw.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T02:25:18Z ngfw FW-0011 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47798 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=431906816 bytes_received=118442 packets=300214 duration_s=138 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+              "source": "ngfw.log",
+              "line": 14
+            },
+            {
+              "raw": "2026-07-31T02:27:40Z ngfw FW-0013 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47866 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=934281216 bytes_received=201338 packets=649172 duration_s=61 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+              "source": "ngfw.log",
+              "line": 16
+            },
+            {
+              "raw": "2026-07-31T02:28:44Z ngfw FW-0014 log_type=THREAT severity=CRITICAL action=alert rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47903 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY dst_asn=AS204428 bytes_sent=1974238720 bytes_received=264112 packets=1371027 duration_s=43 threat=\"Data Egress Volume Threshold Exceeded\" egress_15min=3484081664 baseline_15min=41287680 baseline_multiplier=84.4 end_reason=threshold flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO,VOLUME_ANOMALY,DESTINATION_ON_THREAT_LIST",
+              "source": "ngfw.log",
+              "line": 17
+            }
+          ],
+          "matched": 4,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 5,
+          "tool": "query_asset_context",
+          "args": {
+            "record": "iam_role_context"
+          },
+          "reasoning": "The role gained AdministratorAccess mid-incident. Pull the infrastructure context to see whether that policy is expected or configuration drift.",
+          "raw_model_output": "{\"tool\": \"query_asset_context\", \"args\": {\"record\": \"iam_role_context\"}, \"reasoning\": \"The role gained AdministratorAccess mid-incident. Pull the infrastructure context to see whether that policy is expected or configuration drift.\"}",
+          "result_summary": "1 matching lines.\nasset_context.log:3: 2026-07-31T02:29:00Z overmind OVM-0003 record=iam_role_context severity=HIGH role_arn=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering mapped_idp_group=AWS-Role-Admin attached_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline,arn:aws:iam::aws:policy/AdministratorAccess expected_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline drift=True msg=\"AdministratorAccess is attached in the live account but absent from the IaC definition in repo northwind/infra-live, path aws/prod/iam/roles.tf\"",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:29:00Z overmind OVM-0003 record=iam_role_context severity=HIGH role_arn=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering mapped_idp_group=AWS-Role-Admin attached_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline,arn:aws:iam::aws:policy/AdministratorAccess expected_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline drift=True msg=\"AdministratorAccess is attached in the live account but absent from the IaC definition in repo northwind/infra-live, path aws/prod/iam/roles.tf\"",
+              "source": "asset_context.log",
+              "line": 3
+            }
+          ],
+          "matched": 1,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 6,
+          "tool": "query_asset_context",
+          "args": {
+            "record": "data_asset_classification"
+          },
+          "reasoning": "Quantify the impact: what is actually in the buckets that were read, and does this trigger a regulatory notification?",
+          "raw_model_output": "{\"tool\": \"query_asset_context\", \"args\": {\"record\": \"data_asset_classification\"}, \"reasoning\": \"Quantify the impact: what is actually in the buckets that were read, and does this trigger a regulatory notification?\"}",
+          "result_summary": "2 matching lines.\nasset_context.log:4: 2026-07-31T02:29:00Z overmind OVM-0004 record=data_asset_classification severity=CRITICAL resource=arn:aws:s3:::northwind-crm-exports-prod classification=RESTRICTED data_categories=PII,CONTACT_DATA,CONTRACT_VALUES subjects=4183902 regulatory=UK_GDPR,EU_GDPR breach_notification=True notification_deadline_h=72\nasset_context.log:5: 2026-07-31T02:29:00Z overmind OVM-0005 record=data_asset_classification severity=HIGH resource=arn:aws:s3:::northwind-payroll-archive classification=RESTRICTED data_categories=PII,FINANCIAL,SPECIAL_CATEGORY subjects=8841 regulatory=UK_GDPR breach_notification=True",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:29:00Z overmind OVM-0004 record=data_asset_classification severity=CRITICAL resource=arn:aws:s3:::northwind-crm-exports-prod classification=RESTRICTED data_categories=PII,CONTACT_DATA,CONTRACT_VALUES subjects=4183902 regulatory=UK_GDPR,EU_GDPR breach_notification=True notification_deadline_h=72",
+              "source": "asset_context.log",
+              "line": 4
+            },
+            {
+              "raw": "2026-07-31T02:29:00Z overmind OVM-0005 record=data_asset_classification severity=HIGH resource=arn:aws:s3:::northwind-payroll-archive classification=RESTRICTED data_categories=PII,FINANCIAL,SPECIAL_CATEGORY subjects=8841 regulatory=UK_GDPR breach_notification=True",
+              "source": "asset_context.log",
+              "line": 5
+            }
+          ],
+          "matched": 2,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 7,
+          "tool": "finish",
+          "args": {
+            "verdict": "Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes."
+          },
+          "reasoning": "Initial access, escalation, collection, defence evasion and exfiltration are all evidenced across five sources with no gaps.",
+          "raw_model_output": "{\"tool\": \"finish\", \"args\": {\"verdict\": \"Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes.\"}, \"reasoning\": \"Initial access, escalation, collection, defence evasion and exfiltration are all evidenced across five sources with no gaps.\"}",
+          "result_summary": "Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes.",
+          "rows": [],
+          "matched": 0,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        }
+      ],
+      "verdict": "Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes.",
+      "stop_reason": "finish",
+      "report": {
+        "timeline": [
+          {
+            "time": "02:14:02",
+            "host": "northwind-corp.okta.com",
+            "event": "Password login from Minsk, Belarus on a new device -- Okta flagged NEW_GEO, NEW_DEVICE, HIGH risk",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 5,
+            "raw": "2026-07-31T02:14:02.331Z okta OKTA-0001 event=user.session.start outcome=SUCCESS reason=PASSWORD_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk asn=AS204428 session=trs9Kp2QmYzTdW1xLvB0aQfCg risk=HIGH risk_reasons=NEW_DEVICE,NEW_GEO_LOCATION,ANOMALOUS_LOCATION_FOR_USER msg=\"User login to Okta\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:14:09",
+            "host": "northwind-corp.okta.com",
+            "event": "Sixth unanswered Okta Verify push in 8 seconds: MFA fatigue",
+            "mitre_id": "T1621",
+            "source": "okta.log",
+            "line": 6,
+            "raw": "2026-07-31T02:14:09.812Z okta OKTA-0002 event=user.authentication.verify_factor outcome=FAILURE reason=PUSH_NOT_ANSWERED severity=WARN user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=signed_nonce attempt=6 risk=HIGH risk_reasons=REPEATED_PUSH_PROMPTS msg=\"Authentication of user via MFA\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Multi-Factor Authentication Request Generation",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:14:41",
+            "host": "northwind-corp.okta.com",
+            "event": "SMS fallback factor accepted after the push prompts went unanswered",
+            "mitre_id": "T1621",
+            "source": "okta.log",
+            "line": 7,
+            "raw": "2026-07-31T02:14:41.204Z okta OKTA-0003 event=user.authentication.verify_factor outcome=SUCCESS reason=FACTOR_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=sms msg=\"Authentication of user via MFA\" note=\"Fallback factor used after 6 unanswered push prompts\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Multi-Factor Authentication Request Generation",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:14:44",
+            "host": "northwind-corp.okta.com",
+            "event": "Sign-on policy allowed the session; no geographic restriction was enforced",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 8,
+            "raw": "2026-07-31T02:14:44.667Z okta OKTA-0004 event=policy.evaluate_sign_on outcome=ALLOW reason=\"Sign-on policy evaluation resulted in ALLOW\" severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 zone=OFF_NETWORK zone_blocked=False risk=HIGH risk_reasons=POLICY_DID_NOT_ENFORCE_GEO_RESTRICTION msg=\"Evaluation of sign-on policy\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:15:20",
+            "host": "northwind-corp.okta.com",
+            "event": "Okta Verify push factor deactivated from the attacker's session",
+            "mitre_id": "T1556.006",
+            "source": "okta.log",
+            "line": 9,
+            "raw": "2026-07-31T02:15:20.019Z okta OKTA-0005 event=system.mfa.factor.deactivate outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"Factor:Okta Verify (Push)\" msg=\"Deactivate MFA factor for user\" note=\"Self-service factor removal from a session originating outside all trusted network zones\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Modify Authentication Process: Multi-Factor Authentication",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:15:38",
+            "host": "northwind-corp.okta.com",
+            "event": "All MFA factors reset, locking the legitimate user out of their own account",
+            "mitre_id": "T1556.006",
+            "source": "okta.log",
+            "line": 10,
+            "raw": "2026-07-31T02:15:38.455Z okta OKTA-0006 event=user.mfa.factor.reset_all outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factors_removed=signed_nonce,sms,webauthn target=User:j.morris@northwind-corp.com msg=\"Reset all factors for user\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Modify Authentication Process: Multi-Factor Authentication",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:16:01",
+            "host": "northwind-corp.okta.com",
+            "event": "Recovery phone and secondary email changed to attacker-controlled values",
+            "mitre_id": "T1098",
+            "source": "okta.log",
+            "line": 11,
+            "raw": "2026-07-31T02:16:01.740Z okta OKTA-0007 event=user.account.update_profile outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg changed=primaryPhone,secondEmail msg=\"Update user profile\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:16:55",
+            "host": "northwind-corp.okta.com",
+            "event": "SAML SSO into AWS Account Federation as NorthwindOktaSSO-Engineering",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 12,
+            "raw": "2026-07-31T02:16:55.128Z okta OKTA-0008 event=user.authentication.sso outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:AWS Account Federation; AppUser:Jordan Morris\" app=\"AWS Account Federation\" saml_role=NorthwindOktaSSO-Engineering msg=\"User single sign on to app\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:17:20",
+            "host": "northwind-corp.okta.com",
+            "event": "Self-added to the AWS-Role-Admin group, which maps to an elevated SAML role",
+            "mitre_id": "T1098.003",
+            "source": "okta.log",
+            "line": 13,
+            "raw": "2026-07-31T02:17:20.902Z okta OKTA-0009 event=group.user_membership.add outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"UserGroup:AWS-Role-Admin; User:j.morris@northwind-corp.com\" msg=\"Add user to group membership\" note=\"Group is mapped to an elevated SAML role attribute for the AWS Account Federation app\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:17:44",
+            "host": "aws:419277312840",
+            "event": "GetCallerIdentity called from an IP on the Northwind threat list",
+            "mitre_id": "T1078.004",
+            "source": "guardduty.log",
+            "line": 2,
+            "raw": "2026-07-31T02:17:44Z guardduty GD-0001 type=UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom severity=8.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetCallerIdentity service=sts.amazonaws.com ip=45.133.192.87 threat_list=Northwind-TI-HighRisk-Egress msg=\"APIs commonly used to discover the AWS account and identity associated with credentials were invoked by NorthwindOktaSSO-Engineering from an IP address included in the custom threat list Northwind-TI-HighRisk-Egress.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:18:26",
+            "host": "aws:419277312840",
+            "event": "AdministratorAccess attached to the SSO role -- privilege escalation",
+            "mitre_id": "T1098.003",
+            "source": "guardduty.log",
+            "line": 4,
+            "raw": "2026-07-31T02:18:26Z guardduty GD-0003 type=PrivilegeEscalation:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=AttachRolePolicy service=iam.amazonaws.com affected=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering ip=45.133.192.87 msg=\"AttachRolePolicy was invoked to attach the AWS managed policy AdministratorAccess to role NorthwindOktaSSO-Engineering.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:21:12",
+            "host": "northwind-corp.okta.com",
+            "event": "OIDC SSO into the Northwind Admin Portal with portal.admin scope",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 14,
+            "raw": "2026-07-31T02:21:12.573Z okta OKTA-0010 event=user.authentication.sso outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:Northwind Admin Portal\" app=\"Northwind Admin Portal\" oidc_scopes=openid,profile,groups,portal.admin msg=\"User single sign on to app\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:21:49",
+            "host": "webapp-prod-02",
+            "event": "First /admin request denied: the session lacked portal.admin.write",
+            "mitre_id": "T1078.004",
+            "source": "portal_access.log",
+            "line": 8,
+            "raw": "2026-07-31T02:21:49.318Z portal WEB-0003 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin status=403 bytes=1104 duration_ms=61 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=missing_scope:portal.admin.write host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:22:31",
+            "host": "webapp-prod-02",
+            "event": "/admin/users returned 500 records after the token was refreshed with admin scope",
+            "mitre_id": "T1087.004",
+            "source": "portal_access.log",
+            "line": 9,
+            "raw": "2026-07-31T02:22:31.744Z portal WEB-0004 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/users query=page=1&per_page=500 status=200 bytes=962480 duration_ms=1893 records=500 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW authz_reason=token_refreshed_with_scope:portal.admin.write host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Discovery: Cloud Account",
+            "mitre_tactic": "Discovery"
+          },
+          {
+            "time": "02:22:38",
+            "host": "aws:419277312840",
+            "event": "2,417 GetObject calls on the CRM bucket in 96 seconds, 214x baseline",
+            "mitre_id": "T1530",
+            "source": "guardduty.log",
+            "line": 8,
+            "raw": "2026-07-31T02:22:38Z guardduty GD-0007 type=Exfiltration:S3/AnomalousBehavior severity=8.5 label=HIGH confidence=9 count=2417 api=GetObject service=s3.amazonaws.com buckets=northwind-crm-exports-prod ip=45.133.192.87 baseline_multiplier=214 msg=\"GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Cloud Storage",
+            "mitre_tactic": "Collection"
+          },
+          {
+            "time": "02:23:47",
+            "host": "webapp-prod-02",
+            "event": "1.48 GB export of 4,183,902 customer records with include_pii=true",
+            "mitre_id": "T1213",
+            "source": "portal_access.log",
+            "line": 10,
+            "raw": "2026-07-31T02:23:47.106Z portal WEB-0005 severity=CRITICAL client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/customer-records query=format=csv&scope=all&include_pii=true status=200 bytes=1482309120 duration_ms=74318 records=4183902 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW classification=RESTRICTED export_job=exp_7f10c2ba9e flags=EXPORT_SIZE_EXCEEDS_P99,FIRST_BULK_EXPORT_FOR_USER,OFF_HOURS_ACCESS host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Information Repositories",
+            "mitre_tactic": "Collection"
+          },
+          {
+            "time": "02:23:52",
+            "host": "fw-lon-edge-01",
+            "event": "144 MB uploaded to 45.133.192.87:8443 over TLS",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 12,
+            "raw": "2026-07-31T02:23:52Z ngfw FW-0009 log_type=TRAFFIC severity=MEDIUM action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47712 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=143654912 bytes_received=84220 packets=99841 duration_s=62 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:25:11",
+            "host": "webapp-prod-02",
+            "event": "Never-expiring API key minted with read:all and export:all scopes",
+            "mitre_id": "T1098.001",
+            "source": "portal_access.log",
+            "line": 11,
+            "raw": "2026-07-31T02:25:11.870Z portal WEB-0006 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/api-keys status=201 bytes=388 duration_ms=132 session=sess_9d3Ka0Vx7TbQmR2p created=api_key:ak_3Bz9Qw1Ldn created_scopes=read:all,export:all host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Credentials",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:25:18",
+            "host": "fw-lon-edge-01",
+            "event": "432 MB uploaded to the same host, asymmetric upload ratio flagged",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 14,
+            "raw": "2026-07-31T02:25:18Z ngfw FW-0011 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47798 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=431906816 bytes_received=118442 packets=300214 duration_s=138 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:25:58",
+            "host": "webapp-prod-02",
+            "event": "Attempt to delete the audit log, refused by immutable audit policy",
+            "mitre_id": "T1562.008",
+            "source": "portal_access.log",
+            "line": 12,
+            "raw": "2026-07-31T02:25:58.291Z portal WEB-0007 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=DELETE path=/admin/audit-log query=before=2026-07-31T03:00:00Z status=403 bytes=289 duration_ms=44 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=immutable_audit_log_policy host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Impair Defenses: Disable or Modify Cloud Logs",
+            "mitre_tactic": "Defense Evasion"
+          },
+          {
+            "time": "02:26:19",
+            "host": "aws:419277312840",
+            "event": "11 Secrets Manager secrets read, including database credentials",
+            "mitre_id": "T1555.006",
+            "source": "guardduty.log",
+            "line": 10,
+            "raw": "2026-07-31T02:26:19Z guardduty GD-0009 type=CredentialAccess:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=11 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetSecretValue service=secretsmanager.amazonaws.com ip=45.133.192.87 msg=\"GetSecretValue was invoked against 11 secrets in Secrets Manager, including database and third-party API credentials.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:26:44",
+            "host": "webapp-prod-02",
+            "event": "318 MB payroll archive exported for 2025-2026",
+            "mitre_id": "T1213",
+            "source": "portal_access.log",
+            "line": 13,
+            "raw": "2026-07-31T02:26:44.517Z portal WEB-0008 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/payroll query=format=json&year=2025,2026 status=200 bytes=318774016 duration_ms=21406 records=8841 session=sess_9d3Ka0Vx7TbQmR2p classification=RESTRICTED export_job=exp_c0a4e81d55 host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Information Repositories",
+            "mitre_tactic": "Collection"
+          },
+          {
+            "time": "02:27:40",
+            "host": "fw-lon-edge-01",
+            "event": "934 MB uploaded in 61 seconds to 45.133.192.87:8443",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 16,
+            "raw": "2026-07-31T02:27:40Z ngfw FW-0013 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47866 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=934281216 bytes_received=201338 packets=649172 duration_s=61 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:28:07",
+            "host": "aws:419277312840",
+            "event": "EC2 instance beaconing to a command and control host on port 8443",
+            "mitre_id": "T1071.001",
+            "source": "guardduty.log",
+            "line": 11,
+            "raw": "2026-07-31T02:28:07Z guardduty GD-0010 type=Backdoor:EC2/C&CActivity.B severity=8.0 label=HIGH confidence=8 count=3 instance=i-0a37fd91c4b8e2705 private_ip=10.42.7.19 ip=45.133.192.87 remote_port=8443 direction=OUTBOUND msg=\"EC2 instance i-0a37fd91c4b8e2705 is querying and connecting to a remote host associated with command and control infrastructure.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Application Layer Protocol: Web Protocols",
+            "mitre_tactic": "Command and Control"
+          },
+          {
+            "time": "02:28:09",
+            "host": "webapp-prod-02",
+            "event": "portal_superadmin granted to the svc_reporting service principal",
+            "mitre_id": "T1098.003",
+            "source": "portal_access.log",
+            "line": 15,
+            "raw": "2026-07-31T02:28:09.230Z portal WEB-0010 severity=MEDIUM client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/users/svc_reporting/roles status=200 bytes=341 duration_ms=118 session=sess_9d3Ka0Vx7TbQmR2p role_added=portal_superadmin target_principal=svc_reporting host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:28:44",
+            "host": "fw-lon-edge-01",
+            "event": "1.97 GB egress in 43 seconds -- 3.48 GB total, 84x the 15-minute baseline",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 17,
+            "raw": "2026-07-31T02:28:44Z ngfw FW-0014 log_type=THREAT severity=CRITICAL action=alert rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47903 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY dst_asn=AS204428 bytes_sent=1974238720 bytes_received=264112 packets=1371027 duration_s=43 threat=\"Data Egress Volume Threshold Exceeded\" egress_15min=3484081664 baseline_15min=41287680 baseline_multiplier=84.4 end_reason=threshold flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO,VOLUME_ANOMALY,DESTINATION_ON_THREAT_LIST",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:29:00",
+            "host": "northwind-corp",
+            "event": "Infrastructure context: AdministratorAccess on this role is drift, absent from Terraform",
+            "mitre_id": "T1098.003",
+            "source": "asset_context.log",
+            "line": 3,
+            "raw": "2026-07-31T02:29:00Z overmind OVM-0003 record=iam_role_context severity=HIGH role_arn=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering mapped_idp_group=AWS-Role-Admin attached_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline,arn:aws:iam::aws:policy/AdministratorAccess expected_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline drift=True msg=\"AdministratorAccess is attached in the live account but absent from the IaC definition in repo northwind/infra-live, path aws/prod/iam/roles.tf\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:29:00",
+            "host": "northwind-corp",
+            "event": "Impact: the CRM bucket holds 4,183,902 subjects under UK and EU GDPR",
+            "mitre_id": "T1530",
+            "source": "asset_context.log",
+            "line": 4,
+            "raw": "2026-07-31T02:29:00Z overmind OVM-0004 record=data_asset_classification severity=CRITICAL resource=arn:aws:s3:::northwind-crm-exports-prod classification=RESTRICTED data_categories=PII,CONTACT_DATA,CONTRACT_VALUES subjects=4183902 regulatory=UK_GDPR,EU_GDPR breach_notification=True notification_deadline_h=72",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Cloud Storage",
+            "mitre_tactic": "Collection"
+          }
+        ],
+        "summary": "A valid Northwind identity was taken over from Belarus and used to escalate into AWS and the admin portal, ending in the theft of 4.18 million customer records and the payroll archive. Fifteen minutes, end to end.\n\nInitial access: at 02:14:02 j.morris@northwind-corp.com authenticated from 45.133.192.87 in Minsk with a correct password on an unrecognised device. Okta scored the login HIGH risk for new device, new geo and anomalous location, and let it through -- the global session policy has no geographic enforcement configured.\n\nMFA bypass: six Okta Verify pushes went unanswered in eight seconds, then an SMS fallback succeeded. This is MFA fatigue, not a compromised phone. The attacker then deactivated Okta Verify, reset every factor, and changed the recovery phone and secondary email to addresses they control, locking the real user out.\n\nPrivilege escalation: they added themselves to AWS-Role-Admin, took SAML SSO into AWS, and attached the AdministratorAccess managed policy to NorthwindOktaSSO-Engineering. Overmind shows that policy is configuration drift -- it is not in the Terraform definition. They also created a permanent access key on the dormant svc-backup-agent user and read 11 Secrets Manager secrets.\n\nCollection: 2,417 GetObject calls hit northwind-crm-exports-prod at 214x baseline. Through the portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key with read:all/export:all, and granted portal_superadmin to svc_reporting.\n\nDefence evasion: CloudTrail logging was stopped at 02:24:12, so cloud visibility degrades from that point. An attempt to delete the portal audit log was refused by the immutable audit policy, which is why the portal half of this timeline survives.\n\nExfiltration: 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 over four TLS sessions, 84x the 15-minute baseline, to the same address the login came from. The destination resolves from a newly registered domain and presents a self-signed certificate.\n\nThe CRM bucket holds 4,183,902 data subjects in scope for UK and EU GDPR, so the 72-hour breach notification clock started at 02:23:47.",
+        "reasoning": "The GuardDuty findings all named one principal, which turned the question from 'what happened in AWS' into 'how was this identity taken over'. Going back to Okta produced the answer the cloud logs could not: the password was valid and the MFA was worn down rather than broken, which rules out a stolen session token and means the credential itself is compromised. Following the same identity into the portal showed the actual data loss -- AWS only showed object reads, while the portal shows 4.18 million records leaving with include_pii=true. The firewall then tied the exfiltration destination back to the initial-access source IP. Overmind turned 'a policy was attached' into 'this is drift outside the IaC definition during a change freeze', and put a subject count and a regulatory deadline on the loss.",
+        "verdict": "true_positive",
+        "severity": "critical",
+        "recommendations": [
+          "Suspend j.morris@northwind-corp.com, revoke all Okta sessions, and re-enrol MFA in person -- the recovery phone and email are attacker-controlled.",
+          "Detach AdministratorAccess from NorthwindOktaSSO-Engineering and revert to the Terraform baseline; runbook RB-007 covers this.",
+          "Delete the access key on svc-backup-agent, revoke API key ak_3Bz9Qw1Ldn, and remove portal_superadmin from svc_reporting.",
+          "Rotate all 11 secrets read from Secrets Manager and every credential they protect.",
+          "Re-enable the CloudTrail organisation trail and treat 02:24:12 onward as a visibility gap when scoping.",
+          "Block 45.133.192.87 and sync-node-eu4.cdn-metrics.net at the perimeter; restrict the Egress-Any-Allow rule that permitted 8443 outbound.",
+          "Notify the DPO: 4,183,902 UK/EU GDPR subjects, 72-hour clock started 02:23:47.",
+          "Configure the Okta global session policy geographic restriction that OVM-0008 shows was never enabled."
+        ],
+        "filter_audit": {
+          "entries_proposed": 28,
+          "entries_verified": 28,
+          "entries_dropped": 0,
+          "citations_repaired": 0,
+          "dropped": []
+        },
+        "mitre_coverage": [
+          {
+            "id": "T1078.004",
+            "name": "Valid Accounts: Cloud Accounts",
+            "tactic": "Initial Access"
+          },
+          {
+            "id": "T1621",
+            "name": "Multi-Factor Authentication Request Generation",
+            "tactic": "Credential Access"
+          },
+          {
+            "id": "T1556.006",
+            "name": "Modify Authentication Process: Multi-Factor Authentication",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1098",
+            "name": "Account Manipulation",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1098.003",
+            "name": "Account Manipulation: Additional Cloud Roles",
+            "tactic": "Privilege Escalation"
+          },
+          {
+            "id": "T1087.004",
+            "name": "Account Discovery: Cloud Account",
+            "tactic": "Discovery"
+          },
+          {
+            "id": "T1530",
+            "name": "Data from Cloud Storage",
+            "tactic": "Collection"
+          },
+          {
+            "id": "T1213",
+            "name": "Data from Information Repositories",
+            "tactic": "Collection"
+          },
+          {
+            "id": "T1041",
+            "name": "Exfiltration Over C2 Channel",
+            "tactic": "Exfiltration"
+          },
+          {
+            "id": "T1098.001",
+            "name": "Account Manipulation: Additional Cloud Credentials",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1562.008",
+            "name": "Impair Defenses: Disable or Modify Cloud Logs",
+            "tactic": "Defense Evasion"
+          },
+          {
+            "id": "T1555.006",
+            "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+            "tactic": "Credential Access"
+          },
+          {
+            "id": "T1071.001",
+            "name": "Application Layer Protocol: Web Protocols",
+            "tactic": "Command and Control"
+          }
+        ],
+        "evidence_lines_available": 31
+      },
+      "evidence_lines": 31
+    },
+    "GD-0007": {
+      "alert": {
+        "id": "GD-0007",
+        "time": "2026-07-31T02:22:38Z",
+        "severity": "high",
+        "title": "An S3 API was invoked in a manner consistent with data exfiltration",
+        "host": "aws:419277312840",
+        "src_ip": "45.133.192.87",
+        "rule": "Exfiltration:S3/AnomalousBehavior",
+        "detail": "GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.",
+        "detector": "AWS GuardDuty"
+      },
+      "provider": "scripted",
+      "model_url": "scripted",
+      "started_at": "2026-08-01T14:27:27+00:00",
+      "finished_at": "2026-08-01T14:27:27+00:00",
+      "status": "done",
+      "steps": [
+        {
+          "n": 1,
+          "tool": "query_guardduty",
+          "args": {
+            "min_severity": 7
+          },
+          "reasoning": "Start with the cloud detections above severity 7 to see which principal is involved and what it did in AWS.",
+          "raw_model_output": "{\"tool\": \"query_guardduty\", \"args\": {\"min_severity\": 7}, \"reasoning\": \"Start with the cloud detections above severity 7 to see which principal is involved and what it did in AWS.\"}",
+          "result_summary": "5 matching lines.\nguardduty.log:2: 2026-07-31T02:17:44Z guardduty GD-0001 type=UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom severity=8.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetCallerIdentity service=sts.amazonaws.com ip=45.133.192.87 threat_list=Northwind-TI-HighRisk-Egress msg=\"APIs commonly used to discover the AWS account and identity associated with credentials were invoked by NorthwindOktaSSO-Engineering from an IP address included in the custom threat list Northwind-TI-HighRisk-Egress.\"\nguardduty.log:4: 2026-07-31T02:18:26Z guardduty GD-0003 type=PrivilegeEscalation:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=AttachRolePolicy service=iam.amazonaws.com affected=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering ip=45.133.192.87 msg=\"AttachRolePolicy was invoked to attach the AWS managed policy AdministratorAccess to role NorthwindOktaSSO-Engineering.\"\nguardduty.log:8: 2026-07-31T02:22:38Z guardduty GD-0007 type=Exfiltration:S3/AnomalousBehavior severity=8.5 label=HIGH confidence=9 count=2417 api=GetObject service=s3.amazonaws.com buckets=northwind-crm-exports-prod ip=45.133.192.87 baseline_multiplier=214 msg=\"GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.\"\nguardduty.log:10: 2026-07-31T02:26:19Z guardduty GD-0009 type=CredentialAccess:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=11 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetSecretValue service=secretsmanager.amazonaws.com ip=45.133.192.87 msg=\"GetSecretValue was invoked against 11 secrets in Secrets Manager, including database and third-party API credentials.\"\nguardduty.log:11: 2026-07-31T02:28:07Z guardduty GD-0010 type=Backdoor:EC2/C&CActivity.B severity=8.0 label=HIGH confidence=8 count=3 instance=i-0a37fd91c4b8e2705 private_ip=10.42.7.19 ip=45.133.192.87 remote_port=8443 direction=OUTBOUND msg=\"EC2 instance i-0a37fd91c4b8e2705 is querying and connecting to a remote host associated with command and control infrastructure.\"",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:17:44Z guardduty GD-0001 type=UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom severity=8.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetCallerIdentity service=sts.amazonaws.com ip=45.133.192.87 threat_list=Northwind-TI-HighRisk-Egress msg=\"APIs commonly used to discover the AWS account and identity associated with credentials were invoked by NorthwindOktaSSO-Engineering from an IP address included in the custom threat list Northwind-TI-HighRisk-Egress.\"",
+              "source": "guardduty.log",
+              "line": 2
+            },
+            {
+              "raw": "2026-07-31T02:18:26Z guardduty GD-0003 type=PrivilegeEscalation:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=AttachRolePolicy service=iam.amazonaws.com affected=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering ip=45.133.192.87 msg=\"AttachRolePolicy was invoked to attach the AWS managed policy AdministratorAccess to role NorthwindOktaSSO-Engineering.\"",
+              "source": "guardduty.log",
+              "line": 4
+            },
+            {
+              "raw": "2026-07-31T02:22:38Z guardduty GD-0007 type=Exfiltration:S3/AnomalousBehavior severity=8.5 label=HIGH confidence=9 count=2417 api=GetObject service=s3.amazonaws.com buckets=northwind-crm-exports-prod ip=45.133.192.87 baseline_multiplier=214 msg=\"GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.\"",
+              "source": "guardduty.log",
+              "line": 8
+            },
+            {
+              "raw": "2026-07-31T02:26:19Z guardduty GD-0009 type=CredentialAccess:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=11 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetSecretValue service=secretsmanager.amazonaws.com ip=45.133.192.87 msg=\"GetSecretValue was invoked against 11 secrets in Secrets Manager, including database and third-party API credentials.\"",
+              "source": "guardduty.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:28:07Z guardduty GD-0010 type=Backdoor:EC2/C&CActivity.B severity=8.0 label=HIGH confidence=8 count=3 instance=i-0a37fd91c4b8e2705 private_ip=10.42.7.19 ip=45.133.192.87 remote_port=8443 direction=OUTBOUND msg=\"EC2 instance i-0a37fd91c4b8e2705 is querying and connecting to a remote host associated with command and control infrastructure.\"",
+              "source": "guardduty.log",
+              "line": 11
+            }
+          ],
+          "matched": 5,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 2,
+          "tool": "query_okta",
+          "args": {
+            "user": "j.morris@northwind-corp.com"
+          },
+          "reasoning": "Every high finding names the same principal, jordan.morris. Go back to the identity provider to find out how that account was taken over in the first place.",
+          "raw_model_output": "{\"tool\": \"query_okta\", \"args\": {\"user\": \"j.morris@northwind-corp.com\"}, \"reasoning\": \"Every high finding names the same principal, jordan.morris. Go back to the identity provider to find out how that account was taken over in the first place.\"}",
+          "result_summary": "10 matching lines.\nokta.log:5: 2026-07-31T02:14:02.331Z okta OKTA-0001 event=user.session.start outcome=SUCCESS reason=PASSWORD_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk asn=AS204428 session=trs9Kp2QmYzTdW1xLvB0aQfCg risk=HIGH risk_reasons=NEW_DEVICE,NEW_GEO_LOCATION,ANOMALOUS_LOCATION_FOR_USER msg=\"User login to Okta\"\nokta.log:6: 2026-07-31T02:14:09.812Z okta OKTA-0002 event=user.authentication.verify_factor outcome=FAILURE reason=PUSH_NOT_ANSWERED severity=WARN user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=signed_nonce attempt=6 risk=HIGH risk_reasons=REPEATED_PUSH_PROMPTS msg=\"Authentication of user via MFA\"\nokta.log:7: 2026-07-31T02:14:41.204Z okta OKTA-0003 event=user.authentication.verify_factor outcome=SUCCESS reason=FACTOR_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=sms msg=\"Authentication of user via MFA\" note=\"Fallback factor used after 6 unanswered push prompts\"\nokta.log:8: 2026-07-31T02:14:44.667Z okta OKTA-0004 event=policy.evaluate_sign_on outcome=ALLOW reason=\"Sign-on policy evaluation resulted in ALLOW\" severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 zone=OFF_NETWORK zone_blocked=False risk=HIGH risk_reasons=POLICY_DID_NOT_ENFORCE_GEO_RESTRICTION msg=\"Evaluation of sign-on policy\"\nokta.log:9: 2026-07-31T02:15:20.019Z okta OKTA-0005 event=system.mfa.factor.deactivate outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"Factor:Okta Verify (Push)\" msg=\"Deactivate MFA factor for user\" note=\"Self-service factor removal from a session originating outside all trusted network zones\"\nokta.log:10: 2026-07-31T02:15:38.455Z okta OKTA-0006 event=user.mfa.factor.reset_all outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factors_removed=signed_nonce,sms,webauthn target=User:j.morris@northwind-corp.com msg=\"Reset all factors for user\"\nokta.log:11: 2026-07-31T02:16:01.740Z okta OKTA-0007 event=user.account.update_profile outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg changed=primaryPhone,secondEmail msg=\"Update user profile\"\nokta.log:12: 2026-07-31T02:16:55.128Z okta OKTA-0008 event=user.authentication.sso outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:AWS Account Federation; AppUser:Jordan Morris\" app=\"AWS Account Federation\" saml_role=NorthwindOktaSSO-Engineering msg=\"User single sign on to app\"\n... 2 further matching lines not shown.",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:14:02.331Z okta OKTA-0001 event=user.session.start outcome=SUCCESS reason=PASSWORD_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk asn=AS204428 session=trs9Kp2QmYzTdW1xLvB0aQfCg risk=HIGH risk_reasons=NEW_DEVICE,NEW_GEO_LOCATION,ANOMALOUS_LOCATION_FOR_USER msg=\"User login to Okta\"",
+              "source": "okta.log",
+              "line": 5
+            },
+            {
+              "raw": "2026-07-31T02:14:09.812Z okta OKTA-0002 event=user.authentication.verify_factor outcome=FAILURE reason=PUSH_NOT_ANSWERED severity=WARN user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=signed_nonce attempt=6 risk=HIGH risk_reasons=REPEATED_PUSH_PROMPTS msg=\"Authentication of user via MFA\"",
+              "source": "okta.log",
+              "line": 6
+            },
+            {
+              "raw": "2026-07-31T02:14:41.204Z okta OKTA-0003 event=user.authentication.verify_factor outcome=SUCCESS reason=FACTOR_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=sms msg=\"Authentication of user via MFA\" note=\"Fallback factor used after 6 unanswered push prompts\"",
+              "source": "okta.log",
+              "line": 7
+            },
+            {
+              "raw": "2026-07-31T02:14:44.667Z okta OKTA-0004 event=policy.evaluate_sign_on outcome=ALLOW reason=\"Sign-on policy evaluation resulted in ALLOW\" severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 zone=OFF_NETWORK zone_blocked=False risk=HIGH risk_reasons=POLICY_DID_NOT_ENFORCE_GEO_RESTRICTION msg=\"Evaluation of sign-on policy\"",
+              "source": "okta.log",
+              "line": 8
+            },
+            {
+              "raw": "2026-07-31T02:15:20.019Z okta OKTA-0005 event=system.mfa.factor.deactivate outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"Factor:Okta Verify (Push)\" msg=\"Deactivate MFA factor for user\" note=\"Self-service factor removal from a session originating outside all trusted network zones\"",
+              "source": "okta.log",
+              "line": 9
+            },
+            {
+              "raw": "2026-07-31T02:15:38.455Z okta OKTA-0006 event=user.mfa.factor.reset_all outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factors_removed=signed_nonce,sms,webauthn target=User:j.morris@northwind-corp.com msg=\"Reset all factors for user\"",
+              "source": "okta.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:16:01.740Z okta OKTA-0007 event=user.account.update_profile outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg changed=primaryPhone,secondEmail msg=\"Update user profile\"",
+              "source": "okta.log",
+              "line": 11
+            },
+            {
+              "raw": "2026-07-31T02:16:55.128Z okta OKTA-0008 event=user.authentication.sso outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:AWS Account Federation; AppUser:Jordan Morris\" app=\"AWS Account Federation\" saml_role=NorthwindOktaSSO-Engineering msg=\"User single sign on to app\"",
+              "source": "okta.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T02:17:20.902Z okta OKTA-0009 event=group.user_membership.add outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"UserGroup:AWS-Role-Admin; User:j.morris@northwind-corp.com\" msg=\"Add user to group membership\" note=\"Group is mapped to an elevated SAML role attribute for the AWS Account Federation app\"",
+              "source": "okta.log",
+              "line": 13
+            },
+            {
+              "raw": "2026-07-31T02:21:12.573Z okta OKTA-0010 event=user.authentication.sso outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:Northwind Admin Portal\" app=\"Northwind Admin Portal\" oidc_scopes=openid,profile,groups,portal.admin msg=\"User single sign on to app\"",
+              "source": "okta.log",
+              "line": 14
+            }
+          ],
+          "matched": 10,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 3,
+          "tool": "query_portal_logs",
+          "args": {
+            "user": "j.morris@northwind-corp.com"
+          },
+          "reasoning": "The same identity signed into the admin portal at 02:21. Check what it actually did inside the application, not just in the AWS control plane.",
+          "raw_model_output": "{\"tool\": \"query_portal_logs\", \"args\": {\"user\": \"j.morris@northwind-corp.com\"}, \"reasoning\": \"The same identity signed into the admin portal at 02:21. Check what it actually did inside the application, not just in the AWS control plane.\"}",
+          "result_summary": "9 matching lines.\nportal_access.log:6: 2026-07-31T02:21:14.402Z portal WEB-0001 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/auth/oidc/callback query=code=REDACTED&state=8fQ2rLxV7n status=302 bytes=512 duration_ms=187 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02 agent=\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"\nportal_access.log:7: 2026-07-31T02:21:16.955Z portal WEB-0002 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/dashboard status=200 bytes=48211 duration_ms=244 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02\nportal_access.log:8: 2026-07-31T02:21:49.318Z portal WEB-0003 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin status=403 bytes=1104 duration_ms=61 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=missing_scope:portal.admin.write host=webapp-prod-02\nportal_access.log:9: 2026-07-31T02:22:31.744Z portal WEB-0004 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/users query=page=1&per_page=500 status=200 bytes=962480 duration_ms=1893 records=500 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW authz_reason=token_refreshed_with_scope:portal.admin.write host=webapp-prod-02\nportal_access.log:10: 2026-07-31T02:23:47.106Z portal WEB-0005 severity=CRITICAL client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/customer-records query=format=csv&scope=all&include_pii=true status=200 bytes=1482309120 duration_ms=74318 records=4183902 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW classification=RESTRICTED export_job=exp_7f10c2ba9e flags=EXPORT_SIZE_EXCEEDS_P99,FIRST_BULK_EXPORT_FOR_USER,OFF_HOURS_ACCESS host=webapp-prod-02\nportal_access.log:11: 2026-07-31T02:25:11.870Z portal WEB-0006 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/api-keys status=201 bytes=388 duration_ms=132 session=sess_9d3Ka0Vx7TbQmR2p created=api_key:ak_3Bz9Qw1Ldn created_scopes=read:all,export:all host=webapp-prod-02\nportal_access.log:12: 2026-07-31T02:25:58.291Z portal WEB-0007 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=DELETE path=/admin/audit-log query=before=2026-07-31T03:00:00Z status=403 bytes=289 duration_ms=44 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=immutable_audit_log_policy host=webapp-prod-02\nportal_access.log:13: 2026-07-31T02:26:44.517Z portal WEB-0008 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/payroll query=format=json&year=2025,2026 status=200 bytes=318774016 duration_ms=21406 records=8841 session=sess_9d3Ka0Vx7TbQmR2p classification=RESTRICTED export_job=exp_c0a4e81d55 host=webapp-prod-02\n... 1 further matching lines not shown.",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:21:14.402Z portal WEB-0001 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/auth/oidc/callback query=code=REDACTED&state=8fQ2rLxV7n status=302 bytes=512 duration_ms=187 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02 agent=\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"",
+              "source": "portal_access.log",
+              "line": 6
+            },
+            {
+              "raw": "2026-07-31T02:21:16.955Z portal WEB-0002 severity=INFO client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/dashboard status=200 bytes=48211 duration_ms=244 session=sess_9d3Ka0Vx7TbQmR2p host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 7
+            },
+            {
+              "raw": "2026-07-31T02:21:49.318Z portal WEB-0003 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin status=403 bytes=1104 duration_ms=61 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=missing_scope:portal.admin.write host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 8
+            },
+            {
+              "raw": "2026-07-31T02:22:31.744Z portal WEB-0004 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/users query=page=1&per_page=500 status=200 bytes=962480 duration_ms=1893 records=500 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW authz_reason=token_refreshed_with_scope:portal.admin.write host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 9
+            },
+            {
+              "raw": "2026-07-31T02:23:47.106Z portal WEB-0005 severity=CRITICAL client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/customer-records query=format=csv&scope=all&include_pii=true status=200 bytes=1482309120 duration_ms=74318 records=4183902 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW classification=RESTRICTED export_job=exp_7f10c2ba9e flags=EXPORT_SIZE_EXCEEDS_P99,FIRST_BULK_EXPORT_FOR_USER,OFF_HOURS_ACCESS host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 10
+            },
+            {
+              "raw": "2026-07-31T02:25:11.870Z portal WEB-0006 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/api-keys status=201 bytes=388 duration_ms=132 session=sess_9d3Ka0Vx7TbQmR2p created=api_key:ak_3Bz9Qw1Ldn created_scopes=read:all,export:all host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 11
+            },
+            {
+              "raw": "2026-07-31T02:25:58.291Z portal WEB-0007 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=DELETE path=/admin/audit-log query=before=2026-07-31T03:00:00Z status=403 bytes=289 duration_ms=44 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=immutable_audit_log_policy host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T02:26:44.517Z portal WEB-0008 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/payroll query=format=json&year=2025,2026 status=200 bytes=318774016 duration_ms=21406 records=8841 session=sess_9d3Ka0Vx7TbQmR2p classification=RESTRICTED export_job=exp_c0a4e81d55 host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 13
+            },
+            {
+              "raw": "2026-07-31T02:28:09.230Z portal WEB-0010 severity=MEDIUM client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/users/svc_reporting/roles status=200 bytes=341 duration_ms=118 session=sess_9d3Ka0Vx7TbQmR2p role_added=portal_superadmin target_principal=svc_reporting host=webapp-prod-02",
+              "source": "portal_access.log",
+              "line": 15
+            }
+          ],
+          "matched": 9,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 4,
+          "tool": "query_ngfw",
+          "args": {
+            "ip": "45.133.192.87",
+            "min_bytes_sent": 100000000
+          },
+          "reasoning": "Two bulk exports were served. Confirm at the perimeter whether that volume actually left the network and where it went.",
+          "raw_model_output": "{\"tool\": \"query_ngfw\", \"args\": {\"ip\": \"45.133.192.87\", \"min_bytes_sent\": 100000000}, \"reasoning\": \"Two bulk exports were served. Confirm at the perimeter whether that volume actually left the network and where it went.\"}",
+          "result_summary": "4 matching lines.\nngfw.log:12: 2026-07-31T02:23:52Z ngfw FW-0009 log_type=TRAFFIC severity=MEDIUM action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47712 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=143654912 bytes_received=84220 packets=99841 duration_s=62 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT\nngfw.log:14: 2026-07-31T02:25:18Z ngfw FW-0011 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47798 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=431906816 bytes_received=118442 packets=300214 duration_s=138 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO\nngfw.log:16: 2026-07-31T02:27:40Z ngfw FW-0013 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47866 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=934281216 bytes_received=201338 packets=649172 duration_s=61 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO\nngfw.log:17: 2026-07-31T02:28:44Z ngfw FW-0014 log_type=THREAT severity=CRITICAL action=alert rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47903 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY dst_asn=AS204428 bytes_sent=1974238720 bytes_received=264112 packets=1371027 duration_s=43 threat=\"Data Egress Volume Threshold Exceeded\" egress_15min=3484081664 baseline_15min=41287680 baseline_multiplier=84.4 end_reason=threshold flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO,VOLUME_ANOMALY,DESTINATION_ON_THREAT_LIST",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:23:52Z ngfw FW-0009 log_type=TRAFFIC severity=MEDIUM action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47712 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=143654912 bytes_received=84220 packets=99841 duration_s=62 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT",
+              "source": "ngfw.log",
+              "line": 12
+            },
+            {
+              "raw": "2026-07-31T02:25:18Z ngfw FW-0011 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47798 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=431906816 bytes_received=118442 packets=300214 duration_s=138 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+              "source": "ngfw.log",
+              "line": 14
+            },
+            {
+              "raw": "2026-07-31T02:27:40Z ngfw FW-0013 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47866 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=934281216 bytes_received=201338 packets=649172 duration_s=61 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+              "source": "ngfw.log",
+              "line": 16
+            },
+            {
+              "raw": "2026-07-31T02:28:44Z ngfw FW-0014 log_type=THREAT severity=CRITICAL action=alert rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47903 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY dst_asn=AS204428 bytes_sent=1974238720 bytes_received=264112 packets=1371027 duration_s=43 threat=\"Data Egress Volume Threshold Exceeded\" egress_15min=3484081664 baseline_15min=41287680 baseline_multiplier=84.4 end_reason=threshold flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO,VOLUME_ANOMALY,DESTINATION_ON_THREAT_LIST",
+              "source": "ngfw.log",
+              "line": 17
+            }
+          ],
+          "matched": 4,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 5,
+          "tool": "query_asset_context",
+          "args": {
+            "record": "iam_role_context"
+          },
+          "reasoning": "The role gained AdministratorAccess mid-incident. Pull the infrastructure context to see whether that policy is expected or configuration drift.",
+          "raw_model_output": "{\"tool\": \"query_asset_context\", \"args\": {\"record\": \"iam_role_context\"}, \"reasoning\": \"The role gained AdministratorAccess mid-incident. Pull the infrastructure context to see whether that policy is expected or configuration drift.\"}",
+          "result_summary": "1 matching lines.\nasset_context.log:3: 2026-07-31T02:29:00Z overmind OVM-0003 record=iam_role_context severity=HIGH role_arn=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering mapped_idp_group=AWS-Role-Admin attached_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline,arn:aws:iam::aws:policy/AdministratorAccess expected_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline drift=True msg=\"AdministratorAccess is attached in the live account but absent from the IaC definition in repo northwind/infra-live, path aws/prod/iam/roles.tf\"",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:29:00Z overmind OVM-0003 record=iam_role_context severity=HIGH role_arn=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering mapped_idp_group=AWS-Role-Admin attached_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline,arn:aws:iam::aws:policy/AdministratorAccess expected_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline drift=True msg=\"AdministratorAccess is attached in the live account but absent from the IaC definition in repo northwind/infra-live, path aws/prod/iam/roles.tf\"",
+              "source": "asset_context.log",
+              "line": 3
+            }
+          ],
+          "matched": 1,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 6,
+          "tool": "query_asset_context",
+          "args": {
+            "record": "data_asset_classification"
+          },
+          "reasoning": "Quantify the impact: what is actually in the buckets that were read, and does this trigger a regulatory notification?",
+          "raw_model_output": "{\"tool\": \"query_asset_context\", \"args\": {\"record\": \"data_asset_classification\"}, \"reasoning\": \"Quantify the impact: what is actually in the buckets that were read, and does this trigger a regulatory notification?\"}",
+          "result_summary": "2 matching lines.\nasset_context.log:4: 2026-07-31T02:29:00Z overmind OVM-0004 record=data_asset_classification severity=CRITICAL resource=arn:aws:s3:::northwind-crm-exports-prod classification=RESTRICTED data_categories=PII,CONTACT_DATA,CONTRACT_VALUES subjects=4183902 regulatory=UK_GDPR,EU_GDPR breach_notification=True notification_deadline_h=72\nasset_context.log:5: 2026-07-31T02:29:00Z overmind OVM-0005 record=data_asset_classification severity=HIGH resource=arn:aws:s3:::northwind-payroll-archive classification=RESTRICTED data_categories=PII,FINANCIAL,SPECIAL_CATEGORY subjects=8841 regulatory=UK_GDPR breach_notification=True",
+          "rows": [
+            {
+              "raw": "2026-07-31T02:29:00Z overmind OVM-0004 record=data_asset_classification severity=CRITICAL resource=arn:aws:s3:::northwind-crm-exports-prod classification=RESTRICTED data_categories=PII,CONTACT_DATA,CONTRACT_VALUES subjects=4183902 regulatory=UK_GDPR,EU_GDPR breach_notification=True notification_deadline_h=72",
+              "source": "asset_context.log",
+              "line": 4
+            },
+            {
+              "raw": "2026-07-31T02:29:00Z overmind OVM-0005 record=data_asset_classification severity=HIGH resource=arn:aws:s3:::northwind-payroll-archive classification=RESTRICTED data_categories=PII,FINANCIAL,SPECIAL_CATEGORY subjects=8841 regulatory=UK_GDPR breach_notification=True",
+              "source": "asset_context.log",
+              "line": 5
+            }
+          ],
+          "matched": 2,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        },
+        {
+          "n": 7,
+          "tool": "finish",
+          "args": {
+            "verdict": "Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes."
+          },
+          "reasoning": "Initial access, escalation, collection, defence evasion and exfiltration are all evidenced across five sources with no gaps.",
+          "raw_model_output": "{\"tool\": \"finish\", \"args\": {\"verdict\": \"Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes.\"}, \"reasoning\": \"Initial access, escalation, collection, defence evasion and exfiltration are all evidenced across five sources with no gaps.\"}",
+          "result_summary": "Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes.",
+          "rows": [],
+          "matched": 0,
+          "error": null,
+          "at": "2026-08-01T14:27:27+00:00",
+          "seconds": 0.0
+        }
+      ],
+      "verdict": "Confirmed identity compromise with data theft. The account j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, Belarus at 02:14:02 with a valid password on a new device. Six unanswered Okta push prompts were followed by an SMS fallback that succeeded -- MFA fatigue, not a compromise of the phone. The attacker then deactivated Okta Verify, reset all factors, changed the recovery phone and email, added themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. Through the admin portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key, and tried to delete the audit log. CloudTrail logging was stopped at 02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute window, 84x baseline. Total dwell time 15 minutes.",
+      "stop_reason": "finish",
+      "report": {
+        "timeline": [
+          {
+            "time": "02:14:02",
+            "host": "northwind-corp.okta.com",
+            "event": "Password login from Minsk, Belarus on a new device -- Okta flagged NEW_GEO, NEW_DEVICE, HIGH risk",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 5,
+            "raw": "2026-07-31T02:14:02.331Z okta OKTA-0001 event=user.session.start outcome=SUCCESS reason=PASSWORD_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk asn=AS204428 session=trs9Kp2QmYzTdW1xLvB0aQfCg risk=HIGH risk_reasons=NEW_DEVICE,NEW_GEO_LOCATION,ANOMALOUS_LOCATION_FOR_USER msg=\"User login to Okta\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:14:09",
+            "host": "northwind-corp.okta.com",
+            "event": "Sixth unanswered Okta Verify push in 8 seconds: MFA fatigue",
+            "mitre_id": "T1621",
+            "source": "okta.log",
+            "line": 6,
+            "raw": "2026-07-31T02:14:09.812Z okta OKTA-0002 event=user.authentication.verify_factor outcome=FAILURE reason=PUSH_NOT_ANSWERED severity=WARN user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=signed_nonce attempt=6 risk=HIGH risk_reasons=REPEATED_PUSH_PROMPTS msg=\"Authentication of user via MFA\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Multi-Factor Authentication Request Generation",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:14:41",
+            "host": "northwind-corp.okta.com",
+            "event": "SMS fallback factor accepted after the push prompts went unanswered",
+            "mitre_id": "T1621",
+            "source": "okta.log",
+            "line": 7,
+            "raw": "2026-07-31T02:14:41.204Z okta OKTA-0003 event=user.authentication.verify_factor outcome=SUCCESS reason=FACTOR_VERIFIED severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factor=sms msg=\"Authentication of user via MFA\" note=\"Fallback factor used after 6 unanswered push prompts\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Multi-Factor Authentication Request Generation",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:14:44",
+            "host": "northwind-corp.okta.com",
+            "event": "Sign-on policy allowed the session; no geographic restriction was enforced",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 8,
+            "raw": "2026-07-31T02:14:44.667Z okta OKTA-0004 event=policy.evaluate_sign_on outcome=ALLOW reason=\"Sign-on policy evaluation resulted in ALLOW\" severity=INFO user=j.morris@northwind-corp.com ip=45.133.192.87 zone=OFF_NETWORK zone_blocked=False risk=HIGH risk_reasons=POLICY_DID_NOT_ENFORCE_GEO_RESTRICTION msg=\"Evaluation of sign-on policy\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:15:20",
+            "host": "northwind-corp.okta.com",
+            "event": "Okta Verify push factor deactivated from the attacker's session",
+            "mitre_id": "T1556.006",
+            "source": "okta.log",
+            "line": 9,
+            "raw": "2026-07-31T02:15:20.019Z okta OKTA-0005 event=system.mfa.factor.deactivate outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"Factor:Okta Verify (Push)\" msg=\"Deactivate MFA factor for user\" note=\"Self-service factor removal from a session originating outside all trusted network zones\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Modify Authentication Process: Multi-Factor Authentication",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:15:38",
+            "host": "northwind-corp.okta.com",
+            "event": "All MFA factors reset, locking the legitimate user out of their own account",
+            "mitre_id": "T1556.006",
+            "source": "okta.log",
+            "line": 10,
+            "raw": "2026-07-31T02:15:38.455Z okta OKTA-0006 event=user.mfa.factor.reset_all outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg factors_removed=signed_nonce,sms,webauthn target=User:j.morris@northwind-corp.com msg=\"Reset all factors for user\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Modify Authentication Process: Multi-Factor Authentication",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:16:01",
+            "host": "northwind-corp.okta.com",
+            "event": "Recovery phone and secondary email changed to attacker-controlled values",
+            "mitre_id": "T1098",
+            "source": "okta.log",
+            "line": 11,
+            "raw": "2026-07-31T02:16:01.740Z okta OKTA-0007 event=user.account.update_profile outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg changed=primaryPhone,secondEmail msg=\"Update user profile\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:16:55",
+            "host": "northwind-corp.okta.com",
+            "event": "SAML SSO into AWS Account Federation as NorthwindOktaSSO-Engineering",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 12,
+            "raw": "2026-07-31T02:16:55.128Z okta OKTA-0008 event=user.authentication.sso outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 country=Belarus city=Minsk session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:AWS Account Federation; AppUser:Jordan Morris\" app=\"AWS Account Federation\" saml_role=NorthwindOktaSSO-Engineering msg=\"User single sign on to app\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:17:20",
+            "host": "northwind-corp.okta.com",
+            "event": "Self-added to the AWS-Role-Admin group, which maps to an elevated SAML role",
+            "mitre_id": "T1098.003",
+            "source": "okta.log",
+            "line": 13,
+            "raw": "2026-07-31T02:17:20.902Z okta OKTA-0009 event=group.user_membership.add outcome=SUCCESS severity=HIGH user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"UserGroup:AWS-Role-Admin; User:j.morris@northwind-corp.com\" msg=\"Add user to group membership\" note=\"Group is mapped to an elevated SAML role attribute for the AWS Account Federation app\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:17:44",
+            "host": "aws:419277312840",
+            "event": "GetCallerIdentity called from an IP on the Northwind threat list",
+            "mitre_id": "T1078.004",
+            "source": "guardduty.log",
+            "line": 2,
+            "raw": "2026-07-31T02:17:44Z guardduty GD-0001 type=UnauthorizedAccess:IAMUser/MaliciousIPCaller.Custom severity=8.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetCallerIdentity service=sts.amazonaws.com ip=45.133.192.87 threat_list=Northwind-TI-HighRisk-Egress msg=\"APIs commonly used to discover the AWS account and identity associated with credentials were invoked by NorthwindOktaSSO-Engineering from an IP address included in the custom threat list Northwind-TI-HighRisk-Egress.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:18:26",
+            "host": "aws:419277312840",
+            "event": "AdministratorAccess attached to the SSO role -- privilege escalation",
+            "mitre_id": "T1098.003",
+            "source": "guardduty.log",
+            "line": 4,
+            "raw": "2026-07-31T02:18:26Z guardduty GD-0003 type=PrivilegeEscalation:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=1 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=AttachRolePolicy service=iam.amazonaws.com affected=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering ip=45.133.192.87 msg=\"AttachRolePolicy was invoked to attach the AWS managed policy AdministratorAccess to role NorthwindOktaSSO-Engineering.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:21:12",
+            "host": "northwind-corp.okta.com",
+            "event": "OIDC SSO into the Northwind Admin Portal with portal.admin scope",
+            "mitre_id": "T1078.004",
+            "source": "okta.log",
+            "line": 14,
+            "raw": "2026-07-31T02:21:12.573Z okta OKTA-0010 event=user.authentication.sso outcome=SUCCESS severity=MEDIUM user=j.morris@northwind-corp.com ip=45.133.192.87 session=trs9Kp2QmYzTdW1xLvB0aQfCg target=\"AppInstance:Northwind Admin Portal\" app=\"Northwind Admin Portal\" oidc_scopes=openid,profile,groups,portal.admin msg=\"User single sign on to app\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:21:49",
+            "host": "webapp-prod-02",
+            "event": "First /admin request denied: the session lacked portal.admin.write",
+            "mitre_id": "T1078.004",
+            "source": "portal_access.log",
+            "line": 8,
+            "raw": "2026-07-31T02:21:49.318Z portal WEB-0003 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin status=403 bytes=1104 duration_ms=61 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=missing_scope:portal.admin.write host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Valid Accounts: Cloud Accounts",
+            "mitre_tactic": "Initial Access"
+          },
+          {
+            "time": "02:22:31",
+            "host": "webapp-prod-02",
+            "event": "/admin/users returned 500 records after the token was refreshed with admin scope",
+            "mitre_id": "T1087.004",
+            "source": "portal_access.log",
+            "line": 9,
+            "raw": "2026-07-31T02:22:31.744Z portal WEB-0004 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/users query=page=1&per_page=500 status=200 bytes=962480 duration_ms=1893 records=500 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW authz_reason=token_refreshed_with_scope:portal.admin.write host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Discovery: Cloud Account",
+            "mitre_tactic": "Discovery"
+          },
+          {
+            "time": "02:22:38",
+            "host": "aws:419277312840",
+            "event": "2,417 GetObject calls on the CRM bucket in 96 seconds, 214x baseline",
+            "mitre_id": "T1530",
+            "source": "guardduty.log",
+            "line": 8,
+            "raw": "2026-07-31T02:22:38Z guardduty GD-0007 type=Exfiltration:S3/AnomalousBehavior severity=8.5 label=HIGH confidence=9 count=2417 api=GetObject service=s3.amazonaws.com buckets=northwind-crm-exports-prod ip=45.133.192.87 baseline_multiplier=214 msg=\"GetObject was invoked 2,417 times against northwind-crm-exports-prod within 96 seconds, returning a volume of data 214x the 30-day baseline for this principal.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Cloud Storage",
+            "mitre_tactic": "Collection"
+          },
+          {
+            "time": "02:23:47",
+            "host": "webapp-prod-02",
+            "event": "1.48 GB export of 4,183,902 customer records with include_pii=true",
+            "mitre_id": "T1213",
+            "source": "portal_access.log",
+            "line": 10,
+            "raw": "2026-07-31T02:23:47.106Z portal WEB-0005 severity=CRITICAL client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/customer-records query=format=csv&scope=all&include_pii=true status=200 bytes=1482309120 duration_ms=74318 records=4183902 session=sess_9d3Ka0Vx7TbQmR2p authz=ALLOW classification=RESTRICTED export_job=exp_7f10c2ba9e flags=EXPORT_SIZE_EXCEEDS_P99,FIRST_BULK_EXPORT_FOR_USER,OFF_HOURS_ACCESS host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Information Repositories",
+            "mitre_tactic": "Collection"
+          },
+          {
+            "time": "02:23:52",
+            "host": "fw-lon-edge-01",
+            "event": "144 MB uploaded to 45.133.192.87:8443 over TLS",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 12,
+            "raw": "2026-07-31T02:23:52Z ngfw FW-0009 log_type=TRAFFIC severity=MEDIUM action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47712 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=143654912 bytes_received=84220 packets=99841 duration_s=62 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:25:11",
+            "host": "webapp-prod-02",
+            "event": "Never-expiring API key minted with read:all and export:all scopes",
+            "mitre_id": "T1098.001",
+            "source": "portal_access.log",
+            "line": 11,
+            "raw": "2026-07-31T02:25:11.870Z portal WEB-0006 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/api-keys status=201 bytes=388 duration_ms=132 session=sess_9d3Ka0Vx7TbQmR2p created=api_key:ak_3Bz9Qw1Ldn created_scopes=read:all,export:all host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Credentials",
+            "mitre_tactic": "Persistence"
+          },
+          {
+            "time": "02:25:18",
+            "host": "fw-lon-edge-01",
+            "event": "432 MB uploaded to the same host, asymmetric upload ratio flagged",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 14,
+            "raw": "2026-07-31T02:25:18Z ngfw FW-0011 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47798 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=431906816 bytes_received=118442 packets=300214 duration_s=138 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:25:58",
+            "host": "webapp-prod-02",
+            "event": "Attempt to delete the audit log, refused by immutable audit policy",
+            "mitre_id": "T1562.008",
+            "source": "portal_access.log",
+            "line": 12,
+            "raw": "2026-07-31T02:25:58.291Z portal WEB-0007 severity=WARN client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=DELETE path=/admin/audit-log query=before=2026-07-31T03:00:00Z status=403 bytes=289 duration_ms=44 session=sess_9d3Ka0Vx7TbQmR2p authz=DENY authz_reason=immutable_audit_log_policy host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Impair Defenses: Disable or Modify Cloud Logs",
+            "mitre_tactic": "Defense Evasion"
+          },
+          {
+            "time": "02:26:19",
+            "host": "aws:419277312840",
+            "event": "11 Secrets Manager secrets read, including database credentials",
+            "mitre_id": "T1555.006",
+            "source": "guardduty.log",
+            "line": 10,
+            "raw": "2026-07-31T02:26:19Z guardduty GD-0009 type=CredentialAccess:IAMUser/AnomalousBehavior severity=7.0 label=HIGH confidence=8 count=11 principal=AROA5QK7YV2XJ4ZTN9RQ:jordan.morris role=NorthwindOktaSSO-Engineering access_key=ASIA5QK7YV2XJ4ZTN9RQ api=GetSecretValue service=secretsmanager.amazonaws.com ip=45.133.192.87 msg=\"GetSecretValue was invoked against 11 secrets in Secrets Manager, including database and third-party API credentials.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+            "mitre_tactic": "Credential Access"
+          },
+          {
+            "time": "02:26:44",
+            "host": "webapp-prod-02",
+            "event": "318 MB payroll archive exported for 2025-2026",
+            "mitre_id": "T1213",
+            "source": "portal_access.log",
+            "line": 13,
+            "raw": "2026-07-31T02:26:44.517Z portal WEB-0008 severity=HIGH client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=GET path=/admin/exports/payroll query=format=json&year=2025,2026 status=200 bytes=318774016 duration_ms=21406 records=8841 session=sess_9d3Ka0Vx7TbQmR2p classification=RESTRICTED export_job=exp_c0a4e81d55 host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Information Repositories",
+            "mitre_tactic": "Collection"
+          },
+          {
+            "time": "02:27:40",
+            "host": "fw-lon-edge-01",
+            "event": "934 MB uploaded in 61 seconds to 45.133.192.87:8443",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 16,
+            "raw": "2026-07-31T02:27:40Z ngfw FW-0013 log_type=TRAFFIC severity=HIGH action=allow rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47866 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY bytes_sent=934281216 bytes_received=201338 packets=649172 duration_s=61 end_reason=tcp-fin flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:28:07",
+            "host": "aws:419277312840",
+            "event": "EC2 instance beaconing to a command and control host on port 8443",
+            "mitre_id": "T1071.001",
+            "source": "guardduty.log",
+            "line": 11,
+            "raw": "2026-07-31T02:28:07Z guardduty GD-0010 type=Backdoor:EC2/C&CActivity.B severity=8.0 label=HIGH confidence=8 count=3 instance=i-0a37fd91c4b8e2705 private_ip=10.42.7.19 ip=45.133.192.87 remote_port=8443 direction=OUTBOUND msg=\"EC2 instance i-0a37fd91c4b8e2705 is querying and connecting to a remote host associated with command and control infrastructure.\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Application Layer Protocol: Web Protocols",
+            "mitre_tactic": "Command and Control"
+          },
+          {
+            "time": "02:28:09",
+            "host": "webapp-prod-02",
+            "event": "portal_superadmin granted to the svc_reporting service principal",
+            "mitre_id": "T1098.003",
+            "source": "portal_access.log",
+            "line": 15,
+            "raw": "2026-07-31T02:28:09.230Z portal WEB-0010 severity=MEDIUM client_ip=45.133.192.87 user=j.morris@northwind-corp.com method=POST path=/admin/users/svc_reporting/roles status=200 bytes=341 duration_ms=118 session=sess_9d3Ka0Vx7TbQmR2p role_added=portal_superadmin target_principal=svc_reporting host=webapp-prod-02",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:28:44",
+            "host": "fw-lon-edge-01",
+            "event": "1.97 GB egress in 43 seconds -- 3.48 GB total, 84x the 15-minute baseline",
+            "mitre_id": "T1041",
+            "source": "ngfw.log",
+            "line": 17,
+            "raw": "2026-07-31T02:28:44Z ngfw FW-0014 log_type=THREAT severity=CRITICAL action=alert rule=Egress-Any-Allow app=ssl proto=tcp src=10.42.7.19:47903 src_zone=trust dst=45.133.192.87:8443 dst_zone=untrust dst_country=BY dst_asn=AS204428 bytes_sent=1974238720 bytes_received=264112 packets=1371027 duration_s=43 threat=\"Data Egress Volume Threshold Exceeded\" egress_15min=3484081664 baseline_15min=41287680 baseline_multiplier=84.4 end_reason=threshold flags=EGRESS_TO_NON_STANDARD_PORT,ASYMMETRIC_UPLOAD_RATIO,VOLUME_ANOMALY,DESTINATION_ON_THREAT_LIST",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Exfiltration Over C2 Channel",
+            "mitre_tactic": "Exfiltration"
+          },
+          {
+            "time": "02:29:00",
+            "host": "northwind-corp",
+            "event": "Infrastructure context: AdministratorAccess on this role is drift, absent from Terraform",
+            "mitre_id": "T1098.003",
+            "source": "asset_context.log",
+            "line": 3,
+            "raw": "2026-07-31T02:29:00Z overmind OVM-0003 record=iam_role_context severity=HIGH role_arn=arn:aws:iam::419277312840:role/NorthwindOktaSSO-Engineering mapped_idp_group=AWS-Role-Admin attached_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline,arn:aws:iam::aws:policy/AdministratorAccess expected_policies=arn:aws:iam::419277312840:policy/NorthwindEngineeringBaseline drift=True msg=\"AdministratorAccess is attached in the live account but absent from the IaC definition in repo northwind/infra-live, path aws/prod/iam/roles.tf\"",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Account Manipulation: Additional Cloud Roles",
+            "mitre_tactic": "Privilege Escalation"
+          },
+          {
+            "time": "02:29:00",
+            "host": "northwind-corp",
+            "event": "Impact: the CRM bucket holds 4,183,902 subjects under UK and EU GDPR",
+            "mitre_id": "T1530",
+            "source": "asset_context.log",
+            "line": 4,
+            "raw": "2026-07-31T02:29:00Z overmind OVM-0004 record=data_asset_classification severity=CRITICAL resource=arn:aws:s3:::northwind-crm-exports-prod classification=RESTRICTED data_categories=PII,CONTACT_DATA,CONTRACT_VALUES subjects=4183902 regulatory=UK_GDPR,EU_GDPR breach_notification=True notification_deadline_h=72",
+            "verified": true,
+            "citation_repaired": false,
+            "mitre_name": "Data from Cloud Storage",
+            "mitre_tactic": "Collection"
+          }
+        ],
+        "summary": "A valid Northwind identity was taken over from Belarus and used to escalate into AWS and the admin portal, ending in the theft of 4.18 million customer records and the payroll archive. Fifteen minutes, end to end.\n\nInitial access: at 02:14:02 j.morris@northwind-corp.com authenticated from 45.133.192.87 in Minsk with a correct password on an unrecognised device. Okta scored the login HIGH risk for new device, new geo and anomalous location, and let it through -- the global session policy has no geographic enforcement configured.\n\nMFA bypass: six Okta Verify pushes went unanswered in eight seconds, then an SMS fallback succeeded. This is MFA fatigue, not a compromised phone. The attacker then deactivated Okta Verify, reset every factor, and changed the recovery phone and secondary email to addresses they control, locking the real user out.\n\nPrivilege escalation: they added themselves to AWS-Role-Admin, took SAML SSO into AWS, and attached the AdministratorAccess managed policy to NorthwindOktaSSO-Engineering. Overmind shows that policy is configuration drift -- it is not in the Terraform definition. They also created a permanent access key on the dormant svc-backup-agent user and read 11 Secrets Manager secrets.\n\nCollection: 2,417 GetObject calls hit northwind-crm-exports-prod at 214x baseline. Through the portal they exported 4,183,902 customer records with include_pii=true and the 2025-2026 payroll archive, minted a never-expiring API key with read:all/export:all, and granted portal_superadmin to svc_reporting.\n\nDefence evasion: CloudTrail logging was stopped at 02:24:12, so cloud visibility degrades from that point. An attempt to delete the portal audit log was refused by the immutable audit policy, which is why the portal half of this timeline survives.\n\nExfiltration: 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 over four TLS sessions, 84x the 15-minute baseline, to the same address the login came from. The destination resolves from a newly registered domain and presents a self-signed certificate.\n\nThe CRM bucket holds 4,183,902 data subjects in scope for UK and EU GDPR, so the 72-hour breach notification clock started at 02:23:47.",
+        "reasoning": "The GuardDuty findings all named one principal, which turned the question from 'what happened in AWS' into 'how was this identity taken over'. Going back to Okta produced the answer the cloud logs could not: the password was valid and the MFA was worn down rather than broken, which rules out a stolen session token and means the credential itself is compromised. Following the same identity into the portal showed the actual data loss -- AWS only showed object reads, while the portal shows 4.18 million records leaving with include_pii=true. The firewall then tied the exfiltration destination back to the initial-access source IP. Overmind turned 'a policy was attached' into 'this is drift outside the IaC definition during a change freeze', and put a subject count and a regulatory deadline on the loss.",
+        "verdict": "true_positive",
+        "severity": "critical",
+        "recommendations": [
+          "Suspend j.morris@northwind-corp.com, revoke all Okta sessions, and re-enrol MFA in person -- the recovery phone and email are attacker-controlled.",
+          "Detach AdministratorAccess from NorthwindOktaSSO-Engineering and revert to the Terraform baseline; runbook RB-007 covers this.",
+          "Delete the access key on svc-backup-agent, revoke API key ak_3Bz9Qw1Ldn, and remove portal_superadmin from svc_reporting.",
+          "Rotate all 11 secrets read from Secrets Manager and every credential they protect.",
+          "Re-enable the CloudTrail organisation trail and treat 02:24:12 onward as a visibility gap when scoping.",
+          "Block 45.133.192.87 and sync-node-eu4.cdn-metrics.net at the perimeter; restrict the Egress-Any-Allow rule that permitted 8443 outbound.",
+          "Notify the DPO: 4,183,902 UK/EU GDPR subjects, 72-hour clock started 02:23:47.",
+          "Configure the Okta global session policy geographic restriction that OVM-0008 shows was never enabled."
+        ],
+        "filter_audit": {
+          "entries_proposed": 28,
+          "entries_verified": 28,
+          "entries_dropped": 0,
+          "citations_repaired": 0,
+          "dropped": []
+        },
+        "mitre_coverage": [
+          {
+            "id": "T1078.004",
+            "name": "Valid Accounts: Cloud Accounts",
+            "tactic": "Initial Access"
+          },
+          {
+            "id": "T1621",
+            "name": "Multi-Factor Authentication Request Generation",
+            "tactic": "Credential Access"
+          },
+          {
+            "id": "T1556.006",
+            "name": "Modify Authentication Process: Multi-Factor Authentication",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1098",
+            "name": "Account Manipulation",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1098.003",
+            "name": "Account Manipulation: Additional Cloud Roles",
+            "tactic": "Privilege Escalation"
+          },
+          {
+            "id": "T1087.004",
+            "name": "Account Discovery: Cloud Account",
+            "tactic": "Discovery"
+          },
+          {
+            "id": "T1530",
+            "name": "Data from Cloud Storage",
+            "tactic": "Collection"
+          },
+          {
+            "id": "T1213",
+            "name": "Data from Information Repositories",
+            "tactic": "Collection"
+          },
+          {
+            "id": "T1041",
+            "name": "Exfiltration Over C2 Channel",
+            "tactic": "Exfiltration"
+          },
+          {
+            "id": "T1098.001",
+            "name": "Account Manipulation: Additional Cloud Credentials",
+            "tactic": "Persistence"
+          },
+          {
+            "id": "T1562.008",
+            "name": "Impair Defenses: Disable or Modify Cloud Logs",
+            "tactic": "Defense Evasion"
+          },
+          {
+            "id": "T1555.006",
+            "name": "Credentials from Password Stores: Cloud Secrets Management Stores",
+            "tactic": "Credential Access"
+          },
+          {
+            "id": "T1071.001",
+            "name": "Application Layer Protocol: Web Protocols",
+            "tactic": "Command and Control"
+          }
+        ],
+        "evidence_lines_available": 31
+      },
+      "evidence_lines": 31
+    }
+  }
+}

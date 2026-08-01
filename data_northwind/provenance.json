@@ -1,0 +1,357 @@
+{
+  "incident_id": "INC-2026-0731-001",
+  "converted_from": "/Users/krishteee/Downloads/incident_demo_dataset",
+  "note": "event_id -> converted file and line. BG- ids are benign background added by convert_northwind.py; everything else is the teammate's dataset.",
+  "events": {
+    "BG-OKTA-01": {
+      "file": "okta.log",
+      "line": 1,
+      "origin": "background-added-by-converter"
+    },
+    "BG-OKTA-02": {
+      "file": "okta.log",
+      "line": 2,
+      "origin": "background-added-by-converter"
+    },
+    "BG-OKTA-03": {
+      "file": "okta.log",
+      "line": 3,
+      "origin": "background-added-by-converter"
+    },
+    "BG-OKTA-04": {
+      "file": "okta.log",
+      "line": 4,
+      "origin": "background-added-by-converter"
+    },
+    "OKTA-0001": {
+      "file": "okta.log",
+      "line": 5,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0002": {
+      "file": "okta.log",
+      "line": 6,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0003": {
+      "file": "okta.log",
+      "line": 7,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0004": {
+      "file": "okta.log",
+      "line": 8,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0005": {
+      "file": "okta.log",
+      "line": 9,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0006": {
+      "file": "okta.log",
+      "line": 10,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0007": {
+      "file": "okta.log",
+      "line": 11,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0008": {
+      "file": "okta.log",
+      "line": 12,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0009": {
+      "file": "okta.log",
+      "line": 13,
+      "origin": "teammate-dataset"
+    },
+    "OKTA-0010": {
+      "file": "okta.log",
+      "line": 14,
+      "origin": "teammate-dataset"
+    },
+    "BG-GD-01": {
+      "file": "guardduty.log",
+      "line": 1,
+      "origin": "background-added-by-converter"
+    },
+    "GD-0001": {
+      "file": "guardduty.log",
+      "line": 2,
+      "origin": "teammate-dataset"
+    },
+    "GD-0002": {
+      "file": "guardduty.log",
+      "line": 3,
+      "origin": "teammate-dataset"
+    },
+    "GD-0003": {
+      "file": "guardduty.log",
+      "line": 4,
+      "origin": "teammate-dataset"
+    },
+    "GD-0004": {
+      "file": "guardduty.log",
+      "line": 5,
+      "origin": "teammate-dataset"
+    },
+    "GD-0005": {
+      "file": "guardduty.log",
+      "line": 6,
+      "origin": "teammate-dataset"
+    },
+    "GD-0006": {
+      "file": "guardduty.log",
+      "line": 7,
+      "origin": "teammate-dataset"
+    },
+    "GD-0007": {
+      "file": "guardduty.log",
+      "line": 8,
+      "origin": "teammate-dataset"
+    },
+    "GD-0008": {
+      "file": "guardduty.log",
+      "line": 9,
+      "origin": "teammate-dataset"
+    },
+    "GD-0009": {
+      "file": "guardduty.log",
+      "line": 10,
+      "origin": "teammate-dataset"
+    },
+    "GD-0010": {
+      "file": "guardduty.log",
+      "line": 11,
+      "origin": "teammate-dataset"
+    },
+    "BG-WEB-01": {
+      "file": "portal_access.log",
+      "line": 1,
+      "origin": "background-added-by-converter"
+    },
+    "BG-WEB-05": {
+      "file": "portal_access.log",
+      "line": 2,
+      "origin": "background-added-by-converter"
+    },
+    "BG-WEB-06": {
+      "file": "portal_access.log",
+      "line": 3,
+      "origin": "background-added-by-converter"
+    },
+    "BG-WEB-02": {
+      "file": "portal_access.log",
+      "line": 4,
+      "origin": "background-added-by-converter"
+    },
+    "BG-WEB-03": {
+      "file": "portal_access.log",
+      "line": 5,
+      "origin": "background-added-by-converter"
+    },
+    "WEB-0001": {
+      "file": "portal_access.log",
+      "line": 6,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0002": {
+      "file": "portal_access.log",
+      "line": 7,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0003": {
+      "file": "portal_access.log",
+      "line": 8,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0004": {
+      "file": "portal_access.log",
+      "line": 9,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0005": {
+      "file": "portal_access.log",
+      "line": 10,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0006": {
+      "file": "portal_access.log",
+      "line": 11,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0007": {
+      "file": "portal_access.log",
+      "line": 12,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0008": {
+      "file": "portal_access.log",
+      "line": 13,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0009": {
+      "file": "portal_access.log",
+      "line": 14,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0010": {
+      "file": "portal_access.log",
+      "line": 15,
+      "origin": "teammate-dataset"
+    },
+    "WEB-0011": {
+      "file": "portal_access.log",
+      "line": 16,
+      "origin": "teammate-dataset"
+    },
+    "BG-WEB-04": {
+      "file": "portal_access.log",
+      "line": 17,
+      "origin": "background-added-by-converter"
+    },
+    "BG-FW-01": {
+      "file": "ngfw.log",
+      "line": 1,
+      "origin": "background-added-by-converter"
+    },
+    "BG-FW-02": {
+      "file": "ngfw.log",
+      "line": 2,
+      "origin": "background-added-by-converter"
+    },
+    "BG-FW-03": {
+      "file": "ngfw.log",
+      "line": 3,
+      "origin": "background-added-by-converter"
+    },
+    "FW-0001": {
+      "file": "ngfw.log",
+      "line": 4,
+      "origin": "teammate-dataset"
+    },
+    "FW-0002": {
+      "file": "ngfw.log",
+      "line": 5,
+      "origin": "teammate-dataset"
+    },
+    "FW-0003": {
+      "file": "ngfw.log",
+      "line": 6,
+      "origin": "teammate-dataset"
+    },
+    "FW-0004": {
+      "file": "ngfw.log",
+      "line": 7,
+      "origin": "teammate-dataset"
+    },
+    "FW-0005": {
+      "file": "ngfw.log",
+      "line": 8,
+      "origin": "teammate-dataset"
+    },
+    "FW-0006": {
+      "file": "ngfw.log",
+      "line": 9,
+      "origin": "teammate-dataset"
+    },
+    "FW-0007": {
+      "file": "ngfw.log",
+      "line": 10,
+      "origin": "teammate-dataset"
+    },
+    "FW-0008": {
+      "file": "ngfw.log",
+      "line": 11,
+      "origin": "teammate-dataset"
+    },
+    "FW-0009": {
+      "file": "ngfw.log",
+      "line": 12,
+      "origin": "teammate-dataset"
+    },
+    "FW-0010": {
+      "file": "ngfw.log",
+      "line": 13,
+      "origin": "teammate-dataset"
+    },
+    "FW-0011": {
+      "file": "ngfw.log",
+      "line": 14,
+      "origin": "teammate-dataset"
+    },
+    "FW-0012": {
+      "file": "ngfw.log",
+      "line": 15,
+      "origin": "teammate-dataset"
+    },
+    "FW-0013": {
+      "file": "ngfw.log",
+      "line": 16,
+      "origin": "teammate-dataset"
+    },
+    "FW-0014": {
+      "file": "ngfw.log",
+      "line": 17,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0001": {
+      "file": "asset_context.log",
+      "line": 1,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0002": {
+      "file": "asset_context.log",
+      "line": 2,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0003": {
+      "file": "asset_context.log",
+      "line": 3,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0004": {
+      "file": "asset_context.log",
+      "line": 4,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0005": {
+      "file": "asset_context.log",
+      "line": 5,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0006": {
+      "file": "asset_context.log",
+      "line": 6,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0007": {
+      "file": "asset_context.log",
+      "line": 7,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0008": {
+      "file": "asset_context.log",
+      "line": 8,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0009": {
+      "file": "asset_context.log",
+      "line": 9,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0010": {
+      "file": "asset_context.log",
+      "line": 10,
+      "origin": "teammate-dataset"
+    },
+    "OVM-0011": {
+      "file": "asset_context.log",
+      "line": 11,
+      "origin": "teammate-dataset"
+    }
+  }
+}

@@ -39,7 +39,7 @@ UNTRIAGED = {
 def load_cache():
     """Seed the triage verdicts. The alert list itself is always read live."""
     global CACHE, VERDICTS
-    path = config.CACHE_DIR / "demo.json"
+    path = config.CACHE_FILE
     if path.exists():
         CACHE = json.loads(path.read_text(encoding="utf-8"))
         VERDICTS = {a["id"]: {"bucket": a.get("bucket", "investigate"),
@@ -161,6 +161,9 @@ class Handler(BaseHTTPRequestHandler):
                 with STATE_LOCK:
                     return self._json({
                         "alerts": current_queue(),
+                        "dataset": config.DATASET,
+                        "dataset_label": config.DATASET_LABEL,
+                        "data_dir": config.DATA_DIR.name,
                         "provider": "scripted (offline)" if config.is_scripted() else config.MODEL_NAME,
                         "model_url": config.MODEL_URL,
                         "live_model": not config.is_scripted(),

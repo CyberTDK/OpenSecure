@@ -13,9 +13,9 @@ import config
 from model import call_json
 from tools import TOOL_SPEC, run_tool, summarise_result
 
-SYSTEM = """You are a senior incident responder working a live alert on a web-facing Linux estate.
+SYSTEM = """You are a senior incident responder working a live alert.
 
-The estate: web-01 (10.0.1.10, public nginx) and db-01 (10.0.2.20, internal database).
+The estate: {estate}
 You can only read logs. You cannot run commands on hosts and you never remediate.
 
 You investigate by calling ONE tool at a time. Available tools:
@@ -34,6 +34,10 @@ How to investigate well:
 - Prefer a new pivot over re-running a query you already ran.
 - Call finish as soon as you can explain initial access, what the attacker did,
   and whether data left the network. Do not pad the investigation."""
+
+# The template above carries {estate}/{tools} placeholders; resolve them once at
+# import against the active dataset.
+SYSTEM = SYSTEM.format(estate=config.ESTATE, tools=TOOL_SPEC)
 
 
 def build_prompt(alert: dict, history: list) -> str:

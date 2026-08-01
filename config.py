@@ -3,9 +3,47 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DATA_DIR = ROOT / "data"
 CACHE_DIR = ROOT / "cache"
 WEB_DIR = ROOT / "web"
+
+# --- Datasets ----------------------------------------------------------------
+# Two incidents live side by side. Switch with:
+#   export OPENSECURE_DATASET=northwind
+DATASETS = {
+    "default": {
+        "label": "Web compromise (web-01 / db-01)",
+        "dir": ROOT / "data",
+        "logs": ["web_access.log", "auth.log", "firewall.log"],
+        "date": "2026-07-31",
+        "estate": ("web-01 (10.0.1.10, public nginx) and db-01 (10.0.2.20, internal database)."),
+    },
+    "northwind": {
+        "label": "Identity compromise INC-2026-0731-001 (Northwind)",
+        "dir": ROOT / "data_northwind",
+        "logs": ["okta.log", "guardduty.log", "portal_access.log", "ngfw.log",
+                 "asset_context.log"],
+        "date": "2026-07-31",
+        "estate": (
+            "Northwind Corp. Identity is Okta (northwind-corp.okta.com). Cloud is AWS account "
+            "419277312840 in eu-west-2, monitored by GuardDuty. The Northwind Admin Portal runs "
+            "on webapp-prod-02 (private 10.42.7.19, public NAT 198.51.100.20, EC2 "
+            "i-0a37fd91c4b8e2705). Perimeter is a Palo Alto NGFW, fw-lon-edge-01. Overmind "
+            "provides infrastructure context: asset ownership, IAM drift, data classification, "
+            "blast radius and control state -- it is context, not telemetry."),
+    },
+}
+
+DATASET = os.environ.get("OPENSECURE_DATASET", "default")
+if DATASET not in DATASETS:
+    raise SystemExit(f"unknown dataset {DATASET!r}; choose from {sorted(DATASETS)}")
+
+_ACTIVE = DATASETS[DATASET]
+DATA_DIR = _ACTIVE["dir"]
+ESTATE = _ACTIVE["estate"]
+DATASET_LABEL = _ACTIVE["label"]
+
+# Each dataset caches its own frozen run so they never clobber each other.
+CACHE_FILE = CACHE_DIR / ("demo.json" if DATASET == "default" else f"demo_{DATASET}.json")
 
 # --- Model serving -----------------------------------------------------------
 # Point this at Modal (see modal_app.py) or any local OpenAI-compatible server:
@@ -27,15 +65,11 @@ MAX_TOOL_ROWS = 40       # rows a single tool call may return
 HISTORY_SUMMARY_ROWS = 8 # rows of a tool result kept in the prompt history
 
 # --- Log sources -------------------------------------------------------------
-LOG_FILES = {
-    "web_access.log": DATA_DIR / "web_access.log",
-    "auth.log": DATA_DIR / "auth.log",
-    "firewall.log": DATA_DIR / "firewall.log",
-}
+LOG_FILES = {name: DATA_DIR / name for name in _ACTIVE["logs"]}
 ALERTS_FILE = DATA_DIR / "alerts.json"
 
-# Every log line in the demo dataset falls on this day.
-DEFAULT_DATE = "2026-07-31"
+# Every log line in the demo datasets falls on this day.
+DEFAULT_DATE = _ACTIVE["date"]
 
 SERVER_PORT = int(os.environ.get("OPENSECURE_PORT", "8800"))
 

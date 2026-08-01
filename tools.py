@@ -6,6 +6,7 @@ mandatory: it is what makes an AI claim checkable against the file on disk.
 import re
 from datetime import datetime
 
+import config
 from config import DEFAULT_DATE, LOG_FILES, MAX_TOOL_ROWS
 
 MONTHS = {m: i for i, m in enumerate(
@@ -94,7 +95,17 @@ def parse_bound(value) -> datetime | None:
     return None
 
 
+_ISO_LEAD = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?Z?\b")
+
+
 def _line_time(source: str, raw: str) -> datetime | None:
+    # Converted sources (Northwind) lead with an ISO 8601 timestamp.
+    m = _ISO_LEAD.match(raw)
+    if m:
+        try:
+            return datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")
+        except ValueError:
+            return None
     try:
         if source == "web_access.log":
             m = _WEB_RE.match(raw)
@@ -187,14 +198,112 @@ def finish(verdict=None, **_):
     return {"verdict": verdict or "(no verdict text supplied)"}
 
 
-TOOLS = {
+# ---------------------------------------------------------------------------
+# Northwind dataset (INC-2026-0731-001): five converted sources.
+# Lines are "<iso ts> <source> <event_id> key=value ..." so one field reader
+# serves every tool below.
+# ---------------------------------------------------------------------------
+def field(raw: str, key: str):
+    m = re.search(rf'(?:^|\s){re.escape(key)}=(?:"([^"]*)"|(\S+))', raw)
+    if not m:
+        return None
+    return m.group(1) if m.group(1) is not None else m.group(2)
+
+
+def _num(raw, key):
+    v = field(raw, key)
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _match(raw, contains=None, **exact):
+    if contains and contains.lower() not in raw.lower():
+        return False
+    for key, want in exact.items():
+        if want is None:
+            continue
+        got = field(raw, key)
+        if got is None or str(want).lower() not in got.lower():
+            return False
+    return True
+
+
+def query_okta(user=None, ip=None, event=None, outcome=None, contains=None,
+               start=None, end=None):
+    """Okta identity events: logins, MFA, policy evaluation, group and SSO changes."""
+    rows, total = _rows("okta.log",
+                        lambda r: _match(r, contains, user=user, ip=ip,
+                                         event=event, outcome=outcome),
+                        start, end)
+    return {"rows": rows, "matched": total, "returned": len(rows)}
+
+
+def query_guardduty(label=None, ip=None, principal=None, contains=None,
+                    min_severity=None, start=None, end=None):
+    """AWS GuardDuty findings. label is LOW/MEDIUM/HIGH; min_severity is 0-10."""
+    def pred(raw):
+        if not _match(raw, contains, label=label, ip=ip, principal=principal):
+            return False
+        if min_severity is not None:
+            sev = _num(raw, "severity")
+            if sev is None or sev < float(min_severity):
+                return False
+        return True
+    rows, total = _rows("guardduty.log", pred, start, end)
+    return {"rows": rows, "matched": total, "returned": len(rows)}
+
+
+def query_portal_logs(user=None, client_ip=None, path=None, contains=None,
+                      min_bytes=None, start=None, end=None):
+    """Northwind Admin Portal access log on webapp-prod-02."""
+    def pred(raw):
+        if not _match(raw, contains, user=user, client_ip=client_ip, path=path):
+            return False
+        if min_bytes is not None:
+            b = _num(raw, "bytes")
+            if b is None or b < float(min_bytes):
+                return False
+        return True
+    rows, total = _rows("portal_access.log", pred, start, end)
+    return {"rows": rows, "matched": total, "returned": len(rows)}
+
+
+def query_ngfw(ip=None, action=None, log_type=None, contains=None,
+               min_bytes_sent=None, start=None, end=None):
+    """Palo Alto NGFW traffic and threat logs. ip matches src or dst."""
+    def pred(raw):
+        if not _match(raw, contains, action=action, log_type=log_type):
+            return False
+        if ip and ip not in (field(raw, "src") or "") and ip not in (field(raw, "dst") or ""):
+            if ip != field(raw, "resolved_ip"):
+                return False
+        if min_bytes_sent is not None:
+            b = _num(raw, "bytes_sent")
+            if b is None or b < float(min_bytes_sent):
+                return False
+        return True
+    rows, total = _rows("ngfw.log", pred, start, end)
+    return {"rows": rows, "matched": total, "returned": len(rows)}
+
+
+def query_asset_context(record=None, contains=None):
+    """Overmind infrastructure context: ownership, IAM drift, data classification,
+    blast radius, control state. Context about the estate, not telemetry."""
+    rows, total = _rows("asset_context.log",
+                        lambda r: _match(r, contains, record=record), None, None)
+    return {"rows": rows, "matched": total, "returned": len(rows)}
+
+
+CLASSIC_TOOLS = {
     "query_web_logs": query_web_logs,
     "query_auth_logs": query_auth_logs,
     "query_firewall": query_firewall,
     "finish": finish,
 }
 
-TOOL_SPEC = """- query_web_logs(src_ip=None, start=None, end=None, contains=None)
+CLASSIC_SPEC = """- query_web_logs(src_ip=None, start=None, end=None, contains=None)
     nginx access log for the public web server web-01 (10.0.1.10).
 - query_auth_logs(host=None, user=None, start=None, end=None)
     Linux auth.log covering web-01 and db-01. host is "web-01" or "db-01".
@@ -204,6 +313,40 @@ TOOL_SPEC = """- query_web_logs(src_ip=None, start=None, end=None, contains=None
     Call this once you can explain the whole incident.
 
 Times are "HH:MM:SS" on 2026-07-31. Omit an argument to leave it unfiltered."""
+
+NORTHWIND_TOOLS = {
+    "query_okta": query_okta,
+    "query_guardduty": query_guardduty,
+    "query_portal_logs": query_portal_logs,
+    "query_ngfw": query_ngfw,
+    "query_asset_context": query_asset_context,
+    "finish": finish,
+}
+
+NORTHWIND_SPEC = """- query_okta(user=None, ip=None, event=None, outcome=None, contains=None, start=None, end=None)
+    Okta identity events: logins, MFA verification, sign-on policy, group membership, SSO.
+- query_guardduty(label=None, ip=None, principal=None, min_severity=None, contains=None, start=None, end=None)
+    AWS GuardDuty findings. label is LOW/MEDIUM/HIGH, min_severity is 0-10.
+- query_portal_logs(user=None, client_ip=None, path=None, min_bytes=None, contains=None, start=None, end=None)
+    Northwind Admin Portal request log on webapp-prod-02.
+- query_ngfw(ip=None, action=None, log_type=None, min_bytes_sent=None, contains=None, start=None, end=None)
+    Palo Alto NGFW. log_type is TRAFFIC or THREAT; ip matches src or dst.
+- query_asset_context(record=None, contains=None)
+    Overmind infrastructure context, NOT telemetry. record is one of:
+    identity_asset, network_asset_resolution, iam_role_context,
+    data_asset_classification, blast_radius_assessment, control_state,
+    egress_path_analysis, change_history, ownership_and_escalation.
+    Use it to resolve an IP or ARN to an owner, or to judge impact.
+- finish(verdict="<one paragraph>")
+    Call this once you can explain the whole incident.
+
+Times are "HH:MM:SS" on 2026-07-31 (UTC). Omit an argument to leave it unfiltered.
+Identifiers correlate across sources: a user in Okta appears in the portal log, an
+IP appears in every source, a private IP resolves to a host and an AWS instance
+through query_asset_context."""
+
+TOOLS = NORTHWIND_TOOLS if config.DATASET == "northwind" else CLASSIC_TOOLS
+TOOL_SPEC = NORTHWIND_SPEC if config.DATASET == "northwind" else CLASSIC_SPEC
 
 
 def run_tool(name: str, args: dict) -> dict:

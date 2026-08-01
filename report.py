@@ -14,12 +14,13 @@ output enough to act on it:
 import json
 import re
 
+import config
 from model import call_json
 from tools import get_line, read_lines
 
 # The only techniques this scoped tool will ever display. Freely generated IDs
 # are the single easiest thing for a model to hallucinate convincingly.
-MITRE = {
+CLASSIC_MITRE = {
     "T1190":     {"name": "Exploit Public-Facing Application", "tactic": "Initial Access"},
     "T1505.003": {"name": "Server Software Component: Web Shell", "tactic": "Persistence"},
     "T1059":     {"name": "Command and Scripting Interpreter", "tactic": "Execution"},
@@ -27,6 +28,29 @@ MITRE = {
     "T1021":     {"name": "Remote Services", "tactic": "Lateral Movement"},
     "T1041":     {"name": "Exfiltration Over C2 Channel", "tactic": "Exfiltration"},
 }
+
+# Identity-and-cloud techniques for INC-2026-0731-001. Same rule as above: the
+# model may only label an entry with an ID that appears here.
+NORTHWIND_MITRE = {
+    "T1078.004": {"name": "Valid Accounts: Cloud Accounts", "tactic": "Initial Access"},
+    "T1621":     {"name": "Multi-Factor Authentication Request Generation", "tactic": "Credential Access"},
+    "T1556.006": {"name": "Modify Authentication Process: Multi-Factor Authentication", "tactic": "Persistence"},
+    "T1098":     {"name": "Account Manipulation", "tactic": "Persistence"},
+    "T1098.001": {"name": "Account Manipulation: Additional Cloud Credentials", "tactic": "Persistence"},
+    "T1098.003": {"name": "Account Manipulation: Additional Cloud Roles", "tactic": "Privilege Escalation"},
+    "T1087.004": {"name": "Account Discovery: Cloud Account", "tactic": "Discovery"},
+    "T1580":     {"name": "Cloud Infrastructure Discovery", "tactic": "Discovery"},
+    "T1619":     {"name": "Cloud Storage Object Discovery", "tactic": "Discovery"},
+    "T1530":     {"name": "Data from Cloud Storage", "tactic": "Collection"},
+    "T1213":     {"name": "Data from Information Repositories", "tactic": "Collection"},
+    "T1555.006": {"name": "Credentials from Password Stores: Cloud Secrets Management Stores", "tactic": "Credential Access"},
+    "T1562.008": {"name": "Impair Defenses: Disable or Modify Cloud Logs", "tactic": "Defense Evasion"},
+    "T1071.001": {"name": "Application Layer Protocol: Web Protocols", "tactic": "Command and Control"},
+    "T1071.004": {"name": "Application Layer Protocol: DNS", "tactic": "Command and Control"},
+    "T1041":     {"name": "Exfiltration Over C2 Channel", "tactic": "Exfiltration"},
+}
+
+MITRE = NORTHWIND_MITRE if config.DATASET == "northwind" else CLASSIC_MITRE
 
 REPORT_PROMPT = """You have finished investigating this alert. Write the incident report.
 

@@ -149,12 +149,63 @@ def _call_sig(tool: str, args: dict) -> str:
     return f"{tool}(" + ", ".join(f"{k}={v!r}" for k, v in args.items()) + ")"
 
 
+NORTHWIND_PLAN = [
+    ("query_guardduty", {"min_severity": 7},
+     "Start with the cloud detections above severity 7 to see which principal is involved "
+     "and what it did in AWS."),
+    ("query_okta", {"user": "j.morris@northwind-corp.com"},
+     "Every high finding names the same principal, jordan.morris. Go back to the identity "
+     "provider to find out how that account was taken over in the first place."),
+    ("query_portal_logs", {"user": "j.morris@northwind-corp.com"},
+     "The same identity signed into the admin portal at 02:21. Check what it actually did "
+     "inside the application, not just in the AWS control plane."),
+    ("query_ngfw", {"ip": "45.133.192.87", "min_bytes_sent": 100000000},
+     "Two bulk exports were served. Confirm at the perimeter whether that volume actually "
+     "left the network and where it went."),
+    ("query_asset_context", {"record": "iam_role_context"},
+     "The role gained AdministratorAccess mid-incident. Pull the infrastructure context to "
+     "see whether that policy is expected or configuration drift."),
+    ("query_asset_context", {"record": "data_asset_classification"},
+     "Quantify the impact: what is actually in the buckets that were read, and does this "
+     "trigger a regulatory notification?"),
+]
+
+
+def _scripted_northwind_step(prompt: str) -> str:
+    for tool, args, reasoning in NORTHWIND_PLAN:
+        if _call_sig(tool, args) not in prompt:
+            return json.dumps({"tool": tool, "args": args, "reasoning": reasoning})
+    return json.dumps({
+        "tool": "finish",
+        "args": {"verdict":
+                 "Confirmed identity compromise with data theft. The account "
+                 "j.morris@northwind-corp.com was authenticated from 45.133.192.87 in Minsk, "
+                 "Belarus at 02:14:02 with a valid password on a new device. Six unanswered "
+                 "Okta push prompts were followed by an SMS fallback that succeeded -- MFA "
+                 "fatigue, not a compromise of the phone. The attacker then deactivated Okta "
+                 "Verify, reset all factors, changed the recovery phone and email, added "
+                 "themselves to AWS-Role-Admin, and used SAML SSO into AWS. In the account they "
+                 "attached AdministratorAccess to NorthwindOktaSSO-Engineering, created a "
+                 "persistent access key on svc-backup-agent, read 11 Secrets Manager secrets, "
+                 "and pulled 2,417 objects from northwind-crm-exports-prod at 214x baseline. "
+                 "Through the admin portal they exported 4,183,902 customer records with "
+                 "include_pii=true and the 2025-2026 payroll archive, minted a never-expiring "
+                 "API key, and tried to delete the audit log. CloudTrail logging was stopped at "
+                 "02:24:12. 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 in the 15-minute "
+                 "window, 84x baseline. Total dwell time 15 minutes."},
+        "reasoning": "Initial access, escalation, collection, defence evasion and exfiltration "
+                     "are all evidenced across five sources with no gaps."})
+
+
 def _scripted_agent_step(prompt: str) -> str:
     """Pick the next pivot based on which calls have already been made.
 
     Keyed off the calls in the transcript rather than their results -- a query
     that legitimately returns nothing must still advance the investigation.
     """
+    if config.DATASET == "northwind":
+        return _scripted_northwind_step(prompt)
+
     ip = _external_ip(prompt)
 
     if "EGRESS-VOLUME-ANOMALY" in prompt.split("You have taken", 1)[0]:
@@ -231,10 +282,49 @@ _TRIAGE_RULES = [
 ]
 
 
+_BG_REASONS = {
+    "BG-GD-01": "Known internet-wide scanning service probing an exposed port; no follow-on "
+                "activity from that address anywhere in the estate.",
+    "BG-FW-02": "Single inbound SSH attempt already dropped by Block-Inbound-Mgmt, from an "
+                "address unrelated to any other alert.",
+    "BG-OKTA-03": "One mistyped password from the Manchester office followed by a clean login "
+                  "15 seconds later, from the user's usual location.",
+    "BG-FW-01": "Scheduled 01:00 backup to the internal target 10.42.9.5, matching the "
+                "documented nightly volume.",
+    "BG-WEB-06": "Routine report download by a.patel during working hours, three orders of "
+                 "magnitude below the bulk exports in this queue.",
+}
+
+
+def _triage_northwind(alerts):
+    out = []
+    incident = [a for a in alerts if not str(a.get("id", "")).startswith("BG-")]
+    for alert in alerts:
+        aid = str(alert.get("id", ""))
+        if aid.startswith("BG-"):
+            out.append({"id": aid, "bucket": "likely_noise",
+                        "reason": _BG_REASONS.get(aid, "Isolated benign event with a routine "
+                                                       "explanation and no correlation.")})
+            continue
+        ip = alert.get("src_ip", "")
+        peers = sum(1 for a in incident if a.get("src_ip") == ip) - 1
+        if peers > 0:
+            reason = (f"Shares source {ip} with {peers} other alerts inside the 02:14-02:29 "
+                      "window across Okta, AWS, the portal and the firewall. Correlated, "
+                      "not isolated.")
+        else:
+            reason = ("Falls inside the same 15-minute window as the rest of this cluster and "
+                      "involves the same identity or host.")
+        out.append({"id": aid, "bucket": "investigate", "reason": reason})
+    return json.dumps(out, indent=2)
+
+
 def _scripted_triage(prompt: str) -> str:
     # Pull the alert array out of the prompt body, not the example schema.
     body = prompt.split("\nALERTS\n", 1)[-1].split("\nReturn ONLY", 1)[0]
     alerts = extract_json(body) or []
+    if config.DATASET == "northwind":
+        return _triage_northwind(alerts if isinstance(alerts, list) else [])
     out = []
     for alert in alerts if isinstance(alerts, list) else []:
         rule = alert.get("rule", "")
@@ -273,9 +363,61 @@ _EVENT_RULES = [
 ]
 
 
+# Northwind rules key on the original event_id, which every converted line carries.
+_NORTHWIND_RULES = [
+    ("OKTA-0001", "Password login from Minsk, Belarus on a new device -- Okta flagged NEW_GEO, NEW_DEVICE, HIGH risk", "T1078.004"),
+    ("OKTA-0002", "Sixth unanswered Okta Verify push in 8 seconds: MFA fatigue", "T1621"),
+    ("OKTA-0003", "SMS fallback factor accepted after the push prompts went unanswered", "T1621"),
+    ("OKTA-0004", "Sign-on policy allowed the session; no geographic restriction was enforced", "T1078.004"),
+    ("OKTA-0005", "Okta Verify push factor deactivated from the attacker's session", "T1556.006"),
+    ("OKTA-0006", "All MFA factors reset, locking the legitimate user out of their own account", "T1556.006"),
+    ("OKTA-0007", "Recovery phone and secondary email changed to attacker-controlled values", "T1098"),
+    ("OKTA-0008", "SAML SSO into AWS Account Federation as NorthwindOktaSSO-Engineering", "T1078.004"),
+    ("OKTA-0009", "Self-added to the AWS-Role-Admin group, which maps to an elevated SAML role", "T1098.003"),
+    ("OKTA-0010", "OIDC SSO into the Northwind Admin Portal with portal.admin scope", "T1078.004"),
+    ("GD-0001", "GetCallerIdentity called from an IP on the Northwind threat list", "T1078.004"),
+    ("GD-0002", "14 IAM and Organizations discovery APIs called in 40 seconds", "T1087.004"),
+    ("GD-0003", "AdministratorAccess attached to the SSO role -- privilege escalation", "T1098.003"),
+    ("GD-0004", "Persistent access key created on the dormant svc-backup-agent user", "T1098.001"),
+    ("GD-0005", "S3 Block Public Access disabled on northwind-crm-exports-prod", "T1580"),
+    ("GD-0006", "ListObjectsV2 across 6 production buckets by a principal with no S3 history", "T1619"),
+    ("GD-0007", "2,417 GetObject calls on the CRM bucket in 96 seconds, 214x baseline", "T1530"),
+    ("GD-0008", "CloudTrail logging stopped on the organisation audit trail", "T1562.008"),
+    ("GD-0009", "11 Secrets Manager secrets read, including database credentials", "T1555.006"),
+    ("GD-0010", "EC2 instance beaconing to a command and control host on port 8443", "T1071.001"),
+    ("WEB-0003", "First /admin request denied: the session lacked portal.admin.write", "T1078.004"),
+    ("WEB-0004", "/admin/users returned 500 records after the token was refreshed with admin scope", "T1087.004"),
+    ("WEB-0005", "1.48 GB export of 4,183,902 customer records with include_pii=true", "T1213"),
+    ("WEB-0006", "Never-expiring API key minted with read:all and export:all scopes", "T1098.001"),
+    ("WEB-0007", "Attempt to delete the audit log, refused by immutable audit policy", "T1562.008"),
+    ("WEB-0008", "318 MB payroll archive exported for 2025-2026", "T1213"),
+    ("WEB-0009", "Customer API paged with the new API key, outside the browser session", "T1213"),
+    ("WEB-0010", "portal_superadmin granted to the svc_reporting service principal", "T1098.003"),
+    ("FW-0006", "DNS lookup for a newly registered domain resolving to the attacker IP", "T1071.004"),
+    ("FW-0009", "144 MB uploaded to 45.133.192.87:8443 over TLS", "T1041"),
+    ("FW-0011", "432 MB uploaded to the same host, asymmetric upload ratio flagged", "T1041"),
+    ("FW-0012", "Self-signed TLS certificate to a known bad ASN on the egress path", "T1071.001"),
+    ("FW-0013", "934 MB uploaded in 61 seconds to 45.133.192.87:8443", "T1041"),
+    ("FW-0014", "1.97 GB egress in 43 seconds -- 3.48 GB total, 84x the 15-minute baseline", "T1041"),
+    ("OVM-0003", "Infrastructure context: AdministratorAccess on this role is drift, absent from Terraform", "T1098.003"),
+    ("OVM-0004", "Impact: the CRM bucket holds 4,183,902 subjects under UK and EU GDPR", "T1530"),
+    ("OVM-0007", "Control state: the CloudTrail org trail is disabled against an expected LOGGING_ENABLED", "T1562.008"),
+]
+
+_NORTHWIND_HOSTS = {
+    "okta": "northwind-corp.okta.com",
+    "guardduty": "aws:419277312840",
+    "portal": "webapp-prod-02",
+    "ngfw": "fw-lon-edge-01",
+    "overmind": "northwind-corp",
+}
+
+
 def _scripted_report(prompt: str) -> str:
     """Build the timeline out of lines actually present in the transcript."""
     cited = re.findall(r"^\s*(\w[\w.]*\.log):(\d+):\s(.*)$", prompt, re.M)
+    if config.DATASET == "northwind":
+        return _scripted_northwind_report(cited)
     entries = []
     for source, line, raw in cited:
         for needle, event, mitre in _EVENT_RULES:
@@ -329,6 +471,86 @@ def _scripted_report(prompt: str) -> str:
     }, indent=2)
 
 
+def _scripted_northwind_report(cited) -> str:
+    entries = []
+    for source, line, raw in cited:
+        parts = raw.split(" ", 3)
+        product = parts[1] if len(parts) > 2 else ""
+        event_id = parts[2] if len(parts) > 2 else ""
+        for needle, event, mitre in _NORTHWIND_RULES:
+            if needle == event_id and not any(e["raw"] == raw for e in entries):
+                entries.append({
+                    "time": _time_of(raw),
+                    "host": _NORTHWIND_HOSTS.get(product, product or "northwind-corp"),
+                    "event": event, "mitre_id": mitre,
+                    "source": source, "line": int(line), "raw": raw,
+                })
+                break
+    entries.sort(key=lambda e: e["time"])
+    return json.dumps({
+        "timeline": entries,
+        "summary": (
+            "A valid Northwind identity was taken over from Belarus and used to escalate into "
+            "AWS and the admin portal, ending in the theft of 4.18 million customer records and "
+            "the payroll archive. Fifteen minutes, end to end.\n\n"
+            "Initial access: at 02:14:02 j.morris@northwind-corp.com authenticated from "
+            "45.133.192.87 in Minsk with a correct password on an unrecognised device. Okta "
+            "scored the login HIGH risk for new device, new geo and anomalous location, and let "
+            "it through -- the global session policy has no geographic enforcement configured.\n\n"
+            "MFA bypass: six Okta Verify pushes went unanswered in eight seconds, then an SMS "
+            "fallback succeeded. This is MFA fatigue, not a compromised phone. The attacker then "
+            "deactivated Okta Verify, reset every factor, and changed the recovery phone and "
+            "secondary email to addresses they control, locking the real user out.\n\n"
+            "Privilege escalation: they added themselves to AWS-Role-Admin, took SAML SSO into "
+            "AWS, and attached the AdministratorAccess managed policy to "
+            "NorthwindOktaSSO-Engineering. Overmind shows that policy is configuration drift -- "
+            "it is not in the Terraform definition. They also created a permanent access key on "
+            "the dormant svc-backup-agent user and read 11 Secrets Manager secrets.\n\n"
+            "Collection: 2,417 GetObject calls hit northwind-crm-exports-prod at 214x baseline. "
+            "Through the portal they exported 4,183,902 customer records with include_pii=true "
+            "and the 2025-2026 payroll archive, minted a never-expiring API key with "
+            "read:all/export:all, and granted portal_superadmin to svc_reporting.\n\n"
+            "Defence evasion: CloudTrail logging was stopped at 02:24:12, so cloud visibility "
+            "degrades from that point. An attempt to delete the portal audit log was refused by "
+            "the immutable audit policy, which is why the portal half of this timeline survives.\n\n"
+            "Exfiltration: 3.48 GB left webapp-prod-02 for 45.133.192.87:8443 over four TLS "
+            "sessions, 84x the 15-minute baseline, to the same address the login came from. The "
+            "destination resolves from a newly registered domain and presents a self-signed "
+            "certificate.\n\n"
+            "The CRM bucket holds 4,183,902 data subjects in scope for UK and EU GDPR, so the "
+            "72-hour breach notification clock started at 02:23:47."),
+        "reasoning": (
+            "The GuardDuty findings all named one principal, which turned the question from "
+            "'what happened in AWS' into 'how was this identity taken over'. Going back to Okta "
+            "produced the answer the cloud logs could not: the password was valid and the MFA "
+            "was worn down rather than broken, which rules out a stolen session token and means "
+            "the credential itself is compromised. Following the same identity into the portal "
+            "showed the actual data loss -- AWS only showed object reads, while the portal shows "
+            "4.18 million records leaving with include_pii=true. The firewall then tied the "
+            "exfiltration destination back to the initial-access source IP. Overmind turned "
+            "'a policy was attached' into 'this is drift outside the IaC definition during a "
+            "change freeze', and put a subject count and a regulatory deadline on the loss."),
+        "verdict": "true_positive",
+        "severity": "critical",
+        "recommendations": [
+            "Suspend j.morris@northwind-corp.com, revoke all Okta sessions, and re-enrol MFA in "
+            "person -- the recovery phone and email are attacker-controlled.",
+            "Detach AdministratorAccess from NorthwindOktaSSO-Engineering and revert to the "
+            "Terraform baseline; runbook RB-007 covers this.",
+            "Delete the access key on svc-backup-agent, revoke API key ak_3Bz9Qw1Ldn, and remove "
+            "portal_superadmin from svc_reporting.",
+            "Rotate all 11 secrets read from Secrets Manager and every credential they protect.",
+            "Re-enable the CloudTrail organisation trail and treat 02:24:12 onward as a "
+            "visibility gap when scoping.",
+            "Block 45.133.192.87 and sync-node-eu4.cdn-metrics.net at the perimeter; restrict "
+            "the Egress-Any-Allow rule that permitted 8443 outbound.",
+            "Notify the DPO: 4,183,902 UK/EU GDPR subjects, 72-hour clock started 02:23:47.",
+            "Configure the Okta global session policy geographic restriction that OVM-0008 shows "
+            "was never enabled.",
+        ],
+    }, indent=2)
+
+
 def _host_of(source: str, raw: str) -> str:
     """The host the event happened ON -- not every host mentioned in the line."""
     if source == "web_access.log":
@@ -343,7 +565,7 @@ def _host_of(source: str, raw: str) -> str:
 def _time_of(raw: str) -> str:
     for pattern in (r"\[\d{2}/\w{3}/\d{4}:(\d{2}:\d{2}:\d{2})",
                     r"^\w{3}\s+\d{1,2} (\d{2}:\d{2}:\d{2})",
-                    r"^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2}:\d{2})Z"):
+                    r"^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2}:\d{2})"):
         m = re.search(pattern, raw)
         if m:
             return m.group(1)

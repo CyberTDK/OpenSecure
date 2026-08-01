@@ -204,6 +204,7 @@ async function api(path, opts) {
 async function loadState() {
   const prev = STATE && JSON.stringify(STATE.alerts);
   STATE = await api("/api/state");
+  document.querySelector("header .sub").textContent = STATE.dataset_label;
   const mb = $("#modelBadge");
   mb.textContent = "model: " + STATE.provider;
   mb.className = "badge " + (STATE.live_model ? "live" : "scripted");
@@ -406,7 +407,7 @@ async function showCitation(i) {
       <div class="path">${esc(e.source)}:${esc(e.line)}
         ${e.mitre_id ? `&nbsp;&middot;&nbsp;${esc(e.mitre_id)} ${esc(e.mitre_name || "")}` : ""}</div>
     </div>
-    <div class="verifynote">&#10003; Read from <code>data/${esc(e.source)}</code> when you
+    <div class="verifynote">&#10003; Read from <code>${esc(STATE.data_dir)}/${esc(e.source)}</code> when you
       clicked, straight off disk. The highlighted text is what the file says right now,
       not the model's recollection of it.</div>
     <pre class="ctx">${ctx.context.map(l =>

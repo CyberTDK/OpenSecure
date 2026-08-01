@@ -34,6 +34,67 @@ It checks the things that would actually ruin a demo: line numbers point at real
 text, the loop terminates, the hallucination filter drops fabrications, MITRE IDs
 validate, and the cached run still matches the log files on disk.
 
+## Two datasets
+
+Switch with one environment variable. Everything else — tools, prompts, MITRE
+validation, cache — follows automatically.
+
+| `OPENSECURE_DATASET` | Incident | Sources |
+|---|---|---|
+| `default` (unset) | Web shell on web-01, SSH pivot to db-01, 2.8 GB exfil | nginx, auth.log, firewall |
+| `northwind` | INC-2026-0731-001: credential theft → MFA fatigue → AWS priv-esc → 4.18M record export | Okta, GuardDuty, admin portal, Palo Alto NGFW, Overmind |
+
+```bash
+export OPENSECURE_DATASET=northwind
+python3 convert_northwind.py && python3 run_demo.py && python3 server.py
+```
+
+### The Northwind dataset
+
+`convert_northwind.py` reads the five JSON exports from
+`~/Downloads/incident_demo_dataset` and renders each event as **one
+self-contained text line** in `data_northwind/`. That conversion is required,
+not cosmetic: the citation guarantee is "file + line number, re-read from
+disk", and a JSON array has no stable line identity.
+
+Every converted line keeps its original `event_id`, and `provenance.json` maps
+each one back to the source file so you can prove nothing was invented. All 56
+events convert, matching the `event_count` in their `event_index.json`.
+
+**One thing is added, not converted:** benign background traffic with `BG-`
+event ids. Their export contains only the incident, so the noise filter had
+nothing to demote. The 14 background events are marked in the converter, in
+`provenance.json`, and in the triage reasons.
+
+The agent gets five tools for this dataset — `query_okta`, `query_guardduty`,
+`query_portal_logs`, `query_ngfw`, `query_asset_context` — and a separate
+16-technique MITRE dictionary covering identity and cloud
+(`T1078.004`, `T1621`, `T1556.006`, `T1098.003`, `T1530`, `T1562.008`, `T1041`, …).
+A typical run pivots GuardDuty → Okta → portal → firewall → Overmind, produces
+28 verified timeline entries, and cites all five sources.
+
+### Feeding the incident in live
+
+```bash
+OPENSECURE_DATASET=northwind python3 feed_live.py --reset
+```
+
+Rewinds to the pre-incident state: logs keep only background traffic, the queue
+keeps 5 benign alerts.
+
+```bash
+OPENSECURE_DATASET=northwind python3 feed_live.py
+```
+
+Appends the 56 incident events in timestamp order, roughly one per second, and
+pushes each alert into the queue as its event lands. The dashboard polls every
+4 seconds, so alerts appear on their own and new lines become citable
+immediately — no restart. `--delay` changes the pace, `--restore` puts the full
+dataset back.
+
+Good demo order: `--reset`, show a quiet queue, start the feed, let the queue
+fill, hit `POST /api/triage` to sort it, then investigate `FW-0014`.
+
 ## What "live" means here
 
 The dashboard reads its data from disk on every request, so the demo is not a
@@ -204,8 +265,13 @@ agent.py         the investigation loop
 noise_filter.py  Part B
 report.py        timeline, narrative, hallucination filter, MITRE validation
 run_demo.py      runs everything once and caches it
-selftest.py      pre-demo smoke test
+selftest.py      pre-demo smoke test (runs against whichever dataset is active)
 server.py        stdlib HTTP API + static serving
 web/index.html   the dashboard
 modal_app.py     vLLM on Modal
+
+convert_northwind.py  turns the teammate's JSON exports into citable log lines
+feed_live.py          replays the Northwind incident into the logs in real time
+data/                 web-compromise dataset
+data_northwind/       converted identity-compromise dataset (+ _full/ pristine copy)
 ```

@@ -14,7 +14,12 @@ from agent import get_alert, investigate
 from noise_filter import load_and_triage
 from report import attach_report
 
-DEMO_ALERTS = ["ALRT-1041", "ALRT-1042"]
+DEMO_ALERTS = {
+    "default": ["ALRT-1041", "ALRT-1042"],
+    # Entry point (the Okta login) and end point (the exfil threat) of the same
+    # incident: the agent should converge on one story from either direction.
+    "northwind": ["FW-0014", "GD-0007"],
+}[config.DATASET]
 
 
 def main():
@@ -45,7 +50,7 @@ def main():
         "triage": triaged,
         "runs": runs,
     }
-    path = config.CACHE_DIR / "demo.json"
+    path = config.CACHE_FILE
     path.write_text(json.dumps(demo, indent=2), encoding="utf-8")
 
     size = path.stat().st_size / 1024
