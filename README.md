@@ -13,7 +13,16 @@ Scope is deliberately narrow: web-facing server compromise.
 
 ## Quickstart
 
-No dependencies. Python 3.10+, standard library only.
+No dependencies, standard library only — but you need **Python 3.10+**.
+
+> On macOS `/usr/bin/python3` is Apple's Python 3.8 and cannot run this code.
+> Use your conda or homebrew interpreter. Substitute it for `python3` below, or
+> put it first on your PATH:
+> ```bash
+> export PATH="$HOME/miniconda3/bin:$PATH"
+> ```
+> Running with an old interpreter now exits with that instruction rather than a
+> `TypeError` from inside `tools.py`.
 
 ```bash
 python3 gen_data.py && python3 run_demo.py && python3 server.py

@@ -1,6 +1,18 @@
 """Single place for every knob. Model endpoint is swappable in one line."""
 import os
+import sys
 from pathlib import Path
+
+# macOS still ships /usr/bin/python3 as 3.8, which dies on `str | None` deep
+# inside tools.py with an unhelpful TypeError. Fail here with the fix instead.
+if sys.version_info < (3, 10):
+    sys.exit(
+        f"OpenSecure needs Python 3.10+, but this is {sys.version.split()[0]} "
+        f"({sys.executable}).\n"
+        "On macOS, /usr/bin/python3 is Apple's old system Python. Use your "
+        "conda/homebrew one, e.g.:\n"
+        "    ~/miniconda3/bin/python3 server.py"
+    )
 
 ROOT = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "cache"
