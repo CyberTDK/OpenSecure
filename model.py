@@ -18,14 +18,16 @@ import config
 RAW_LOG = []          # every raw completion, in order, for debugging
 
 
-def _http_chat(messages, max_tokens, temperature) -> str:
-    body = json.dumps({
+def _http_chat(messages, max_tokens, temperature, stop=None) -> str:
+    payload = {
         "model": config.MODEL_NAME,
         "messages": messages,
         "temperature": temperature,
         "max_tokens": max_tokens,
-        "stop": ["\n\n\n"],
-    }).encode()
+    }
+    if stop:
+        payload["stop"] = stop
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"{config.MODEL_URL}/chat/completions",
         data=body,
@@ -45,8 +47,13 @@ def call_model(prompt: str, task: str = "agent", system: str = "") -> str:
     else:
         messages = ([{"role": "system", "content": system}] if system else [])
         messages.append({"role": "user", "content": prompt})
+        budget = config.MAX_TOKENS_BY_TASK.get(task, config.MODEL_MAX_TOKENS)
         try:
-            raw = _http_chat(messages, config.MODEL_MAX_TOKENS, config.MODEL_TEMPERATURE)
+            # A stop sequence is worth it on agent steps, where the model tends
+            # to keep talking after the JSON. On report/triage the output is long
+            # and being cut short is the worse failure, so let it run.
+            raw = _http_chat(messages, budget, config.MODEL_TEMPERATURE,
+                             stop=["\n\n\n"] if task == "agent" else None)
             provider = config.MODEL_NAME
         except (urllib.error.URLError, urllib.error.HTTPError, KeyError, TimeoutError) as e:
             print(f"  !! model endpoint failed ({type(e).__name__}: {e}) -- "

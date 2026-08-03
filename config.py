@@ -1,6 +1,18 @@
 """Single place for every knob. Model endpoint is swappable in one line."""
 import os
+import sys
 from pathlib import Path
+
+# macOS still ships /usr/bin/python3 as 3.8, which dies on `str | None` deep
+# inside tools.py with an unhelpful TypeError. Fail here with the fix instead.
+if sys.version_info < (3, 10):
+    sys.exit(
+        f"OpenSecure needs Python 3.10+, but this is {sys.version.split()[0]} "
+        f"({sys.executable}).\n"
+        "On macOS, /usr/bin/python3 is Apple's old system Python. Use your "
+        "conda/homebrew one, e.g.:\n"
+        "    ~/miniconda3/bin/python3 server.py"
+    )
 
 ROOT = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "cache"
@@ -58,6 +70,16 @@ MODEL_API_KEY = os.environ.get("OPENSECURE_MODEL_KEY", "not-needed")
 MODEL_TIMEOUT = float(os.environ.get("OPENSECURE_MODEL_TIMEOUT", "120"))
 MODEL_TEMPERATURE = float(os.environ.get("OPENSECURE_MODEL_TEMP", "0.1"))
 MODEL_MAX_TOKENS = int(os.environ.get("OPENSECURE_MODEL_MAX_TOKENS", "1024"))
+
+# Output budget per task. One agent step is a single small JSON object, but the
+# report is a full timeline plus a multi-paragraph narrative -- at 1024 tokens it
+# truncates mid-JSON and fails to parse, which looks like the model being bad at
+# JSON when it is really just being cut off.
+MAX_TOKENS_BY_TASK = {
+    "agent": MODEL_MAX_TOKENS,
+    "triage": int(os.environ.get("OPENSECURE_MAX_TOKENS_TRIAGE", "4096")),
+    "report": int(os.environ.get("OPENSECURE_MAX_TOKENS_REPORT", "8192")),
+}
 
 # --- Agent loop --------------------------------------------------------------
 MAX_STEPS = 10           # hard cap: open models loop forever otherwise
